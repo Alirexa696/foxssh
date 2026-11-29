@@ -4,7 +4,7 @@
     android:layout_marginTop="8dp" android:background="@drawable/card_bg"
     android:gravity="center_vertical" android:orientation="horizontal"
     android:paddingStart="14dp" android:paddingEnd="6dp" android:paddingTop="4dp"
-    android:paddingBottom="4dp" android:layoutDirection="rtl">
+    android:paddingBottom="4dp" android:layoutDirection="locale">
     <TextView android:id="@+id/text"
         android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:textColor="@color/text" android:textDirection="ltr" android:gravity="start" />

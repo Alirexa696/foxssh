@@ -11,7 +11,7 @@ import android.widget.TextView;
 import java.util.List;
 
 /** لیست کانفیگ‌ها؛ لمس = انتخاب، ✎ = ویرایش. */
-public final class ProfilesActivity extends Activity {
+public final class ProfilesActivity extends BaseActivity {
     private Prefs prefs;
     private LinearLayout list;
 

@@ -9,7 +9,7 @@ import android.widget.Toast;
 
 import com.foxssh.vpn.core.CidrSet;
 
-public final class SettingsActivity extends Activity {
+public final class SettingsActivity extends BaseActivity {
     private Prefs prefs;
     private EditText dns1, dns2;
     private Switch ipv6, bypass;
@@ -29,6 +29,16 @@ public final class SettingsActivity extends Activity {
         ipv6.setChecked(prefs.ipv6());
         bypass.setChecked(prefs.bypassEnabled());
 
+        final android.widget.RadioGroup lg = findViewById(R.id.langGroup);
+        lg.check("en".equals(Lang.get(this)) ? R.id.langEn : R.id.langFa);
+        lg.setOnCheckedChangeListener((g, id) -> {
+            String nl = id == R.id.langEn ? "en" : "fa";
+            if (!nl.equals(Lang.get(this))) {
+                Lang.set(this, nl);
+                recreate();
+            }
+        });
+
         findViewById(R.id.manageBypass).setOnClickListener(v -> startActivity(new Intent(this, BypassActivity.class)));
         findViewById(R.id.viewLog).setOnClickListener(v -> startActivity(new Intent(this, LogActivity.class)));
         findViewById(R.id.forgetKeys).setOnClickListener(v -> {
@@ -43,7 +53,7 @@ public final class SettingsActivity extends Activity {
         String a = dns1.getText().toString().trim();
         String c = dns2.getText().toString().trim();
         if (!validIp(a) || (!c.isEmpty() && !validIp(c))) {
-            Toast.makeText(this, "DNS نامعتبر است (مثلاً 1.1.1.1)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_dns, Toast.LENGTH_SHORT).show();
             return;
         }
         prefs.setDns(a, c);

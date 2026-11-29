@@ -26,10 +26,12 @@ import android.widget.EditText;
 import java.util.Locale;
 
 /** صفحهٔ خانه: انتخاب کانفیگ، اتصال و وضعیت. */
-public final class MainActivity extends Activity implements VpnState.Listener {
+public final class MainActivity extends BaseActivity implements VpnState.Listener {
     private static final int REQ_VPN = 100;
 
     private Prefs prefs;
+    private View errorCard;
+    private TextView errorTitle;
     private TextView status, stats, error, proto, ipValue, ipLabel, country;
     private PowerView power;
     private ImageView flag, statusCheck;
@@ -49,6 +51,8 @@ public final class MainActivity extends Activity implements VpnState.Listener {
         status = findViewById(R.id.status);
         stats = findViewById(R.id.stats);
         error = findViewById(R.id.error);
+        errorTitle = findViewById(R.id.errorTitle);
+        errorCard = findViewById(R.id.errorCard);
         power = findViewById(R.id.power);
         proto = findViewById(R.id.proto);
         ipValue = findViewById(R.id.ipValue);
@@ -207,8 +211,13 @@ public final class MainActivity extends Activity implements VpnState.Listener {
         }
 
         String err = VpnState.error;
-        error.setVisibility(!active && !err.isEmpty() ? TextView.VISIBLE : TextView.GONE);
-        error.setText(err);
+        boolean showErr = !active && !err.isEmpty();
+        errorCard.setVisibility(showErr ? View.VISIBLE : View.GONE);
+        if (showErr) {
+            String[] fe = ErrorText.friendly(this, err);
+            errorTitle.setText(fe[0]);
+            error.setText(fe[1]);
+        }
 
         if (s == VpnState.CONNECTED && VpnState.since > 0) {
             long sec = (System.currentTimeMillis() - VpnState.since) / 1000;
@@ -264,7 +273,7 @@ public final class MainActivity extends Activity implements VpnState.Listener {
             flag.setImageBitmap(bmp);
             flag.setVisibility(View.VISIBLE);
         }
-        String n = new Locale("", cc).getDisplayCountry(new Locale("fa"));
+        String n = new Locale("", cc).getDisplayCountry(new Locale(Lang.get(this)));
         country.setText(n.isEmpty() ? cc : n);
     }
 

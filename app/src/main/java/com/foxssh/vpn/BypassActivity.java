@@ -18,7 +18,7 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.List;
 
-public final class BypassActivity extends Activity {
+public final class BypassActivity extends BaseActivity {
     private Prefs prefs;
     private TextView listInfo;
     private LinearLayout entries;
@@ -46,7 +46,7 @@ public final class BypassActivity extends Activity {
         findViewById(R.id.add).setOnClickListener(v -> {
             String err = prefs.addManual(entry.getText().toString());
             if (err != null) {
-                Toast.makeText(this, err, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "dup".equals(err) ? R.string.err_entry_dup : R.string.err_entry_invalid, Toast.LENGTH_SHORT).show();
                 return;
             }
             entry.setText("");
@@ -61,9 +61,9 @@ public final class BypassActivity extends Activity {
                 String msg;
                 try {
                     int n = IranList.update(app);
-                    msg = "OK: " + n;
+                    msg = getString(R.string.update_ok, n);
                 } catch (Exception e) {
-                    msg = e.getMessage() == null ? e.toString() : e.getMessage();
+                    msg = getString(R.string.update_failed, e.getMessage() == null ? e.toString() : e.getMessage());
                 }
                 final String m = msg;
                 runOnUiThread(() -> {
@@ -81,12 +81,12 @@ public final class BypassActivity extends Activity {
 
     private void renderInfo() {
         long t = IranList.lastUpdate(this);
-        String when = t == 0 ? "نسخهٔ داخل برنامه"
+        String when = t == 0 ? getString(R.string.list_builtin)
                 : DateFormat.getDateTimeInstance().format(new Date(t));
-        listInfo.setText("لیست ایران: " + when);
+        listInfo.setText(getString(R.string.list_info, when));
         new Thread(() -> {
             final CidrSet s = IranList.load(getApplicationContext());
-            runOnUiThread(() -> listInfo.setText(listInfo.getText() + "  (" + s.size() + " رنج)"));
+            runOnUiThread(() -> listInfo.setText(listInfo.getText() + "  " + getString(R.string.list_ranges, s.size())));
         }).start();
     }
 

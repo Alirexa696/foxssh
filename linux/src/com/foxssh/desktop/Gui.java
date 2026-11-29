@@ -35,6 +35,9 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.BasicStroke;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Image;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -85,7 +88,8 @@ public final class Gui {
     private Ui.PortPill proto;
     private Ui.CheckBadge badge;
     private Ui.GlowLine glowLine;
-    private JLabel status, stats, profileName, ipLabel, ipValue, country, error;
+    private JLabel status, stats, profileName, ipLabel, ipValue, country, error, errorTitle;
+    private Ui.GlowCard errorCard;
     private Ui.Chevron logArrow;
     private JTextArea logArea;
     private JScrollPane logScroll;
@@ -355,9 +359,49 @@ public final class Gui {
         profileCard.setAlignmentX(JComponent.CENTER_ALIGNMENT);
         col.add(profileCard);
 
-        error = Ui.label(" ", Ui.BAD, 12f, Font.PLAIN);
-        error.setAlignmentX(JComponent.CENTER_ALIGNMENT);
-        col.add(error);
+        // کارت خطا (جای ثابت تا چیدمان نپرد)
+        errorTitle = Ui.label(" ", Ui.BAD, 13f, Font.BOLD);
+        error = Ui.label(" ", Ui.MUTED, 11f, Font.PLAIN);
+        errorCard = new Ui.GlowCard(18);
+        errorCard.setEdge(new Color(0xB04A4A));
+        errorCard.setBorder(BorderFactory.createEmptyBorder(6, 14, 6, 14));
+        errorCard.setLayout(new BorderLayout(12, 0));
+        JComponent errIcon = new JComponent() {
+            @Override protected void paintComponent(Graphics g0) {
+                Graphics2D g = (Graphics2D) g0.create();
+                Ui.antialias(g);
+                int d = Math.min(getWidth(), getHeight()) - 2;
+                int x = (getWidth() - d) / 2, y = (getHeight() - d) / 2;
+                g.setColor(Ui.BAD);
+                g.setStroke(new BasicStroke(2f));
+                g.drawOval(x, y, d, d);
+                int cx = getWidth() / 2;
+                g.fillRoundRect(cx - 1, y + d / 4, 3, d / 2 - 1, 2, 2);
+                g.fillOval(cx - 1, y + d - d / 4 - 2, 3, 3);
+                g.dispose();
+            }
+        };
+        errIcon.setPreferredSize(new Dimension(28, 28));
+        JPanel errText = new JPanel();
+        errText.setOpaque(false);
+        errText.setLayout(new BoxLayout(errText, BoxLayout.Y_AXIS));
+        errorTitle.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        error.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        errText.add(errorTitle);
+        errText.add(error);
+        errorCard.add(errIcon, BorderLayout.WEST);
+        errorCard.add(errText, BorderLayout.CENTER);
+        errorCard.setPreferredSize(new Dimension(420, 60));
+        errorCard.setMaximumSize(new Dimension(420, 60));
+        errorCard.setVisible(false);
+        JPanel errHolder = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        errHolder.setOpaque(false);
+        errHolder.setPreferredSize(new Dimension(420, 66));
+        errHolder.setMaximumSize(new Dimension(420, 66));
+        errHolder.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+        errHolder.add(errorCard);
+        col.add(Box.createVerticalStrut(6));
+        col.add(errHolder);
 
         body.content(col, proto);
         root.add(body, BorderLayout.CENTER);
@@ -786,7 +830,14 @@ public final class Gui {
         Ui.setText(country, countryName(ipCc));
 
         String err = !localError.isEmpty() ? localError : lastEngineError;
-        error.setText(!active && !busy && !err.isEmpty() ? "<html><div style='width:400px'>" + esc(err) + "</div></html>" : " ");
+        boolean showErr = !active && !busy && !err.isEmpty();
+        if (showErr) {
+            String[] fe = Errors.friendly(err);
+            Ui.setText(errorTitle, fe[0]);
+            Ui.setText(error, "<html><div style='width:320px'>" + esc(fe[1]) + "</div></html>");
+            errorCard.setToolTipText(err);
+        }
+        errorCard.setVisible(showErr);
 
         String banner = active ? clean(st.getProperty("banner", "")) : "";
         if (connected && !banner.isEmpty() && !bannerShown) {

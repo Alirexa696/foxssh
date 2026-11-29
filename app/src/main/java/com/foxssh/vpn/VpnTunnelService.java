@@ -46,6 +46,11 @@ public final class VpnTunnelService extends VpnService {
     private final AtomicLong tx = new AtomicLong(), rx = new AtomicLong();
 
     @Override
+    protected void attachBaseContext(android.content.Context b) {
+        super.attachBaseContext(Lang.wrap(b));
+    }
+
+    @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent == null ? null : intent.getAction();
         if (ACTION_DISCONNECT.equals(a)) {
@@ -158,7 +163,6 @@ public final class VpnTunnelService extends VpnService {
             // قطع توسط کاربر
         } catch (Exception e) {
             String m = e.getMessage() == null ? e.toString() : e.getMessage();
-            if (m.contains("HostKey has been changed")) m = getString(R.string.err_hostkey);
             VpnState.error = m;
             AppLog.add("خطا: " + m);
         } finally {

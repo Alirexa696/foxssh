@@ -90,6 +90,20 @@ final class L {
         a("menu_exit", "خروج", "Exit");
         a("about_text", "Fox VPN نسخهٔ ۱٫۰٫۰\nتونل SSH برای کل سیستم (Ubuntu)\nخروج از برنامه اتصال را قطع نمی‌کند؛ با دکمهٔ پاور قطع کنید.",
                 "Fox VPN v1.0.0\nSystem-wide SSH tunnel for Ubuntu\nClosing the window does not disconnect; use the power button.");
+        a("e_auth_t", "نام کاربری یا رمز عبور اشتباه است", "Wrong username or password");
+        a("e_auth_d", "اطلاعات ورود کانفیگ را بررسی و اصلاح کنید.", "Check and correct the login details of this config.");
+        a("e_nonet_t", "اینترنت وصل نیست", "No internet connection");
+        a("e_nonet_d", "اتصال اینترنت دستگاه را بررسی کنید و دوباره تلاش کنید.", "Check your device's internet connection and try again.");
+        a("e_host_t", "سرور پیدا نشد", "Server not found");
+        a("e_host_d", "آدرس سرور در کانفیگ را بررسی کنید.", "Check the server address in the config.");
+        a("e_timeout_t", "پاسخی از سرور نیامد", "Server did not respond");
+        a("e_timeout_d", "آدرس و پورت سرور را بررسی کنید؛ ممکن است سرور خاموش یا مسدود باشد.", "Check the server address and port; the server may be down or blocked.");
+        a("e_refused_t", "سرور اتصال را نپذیرفت", "Connection refused");
+        a("e_refused_d", "پورت SSH سرور را بررسی کنید و مطمئن شوید سرویس SSH فعال است.", "Check the server's SSH port and make sure the SSH service is running.");
+        a("e_drop_t", "ارتباط با سرور قطع شد", "Connection lost");
+        a("e_drop_d", "ارتباط در میانهٔ کار قطع شد. دوباره امتحان کنید.", "The connection dropped. Please try again.");
+        a("e_key_t", "کلید سرور تغییر کرده است", "Server key has changed");
+        a("e_fail_t", "اتصال برقرار نشد", "Could not connect");
         a("lang_note", "زبان برنامه", "Application language");
     }
 

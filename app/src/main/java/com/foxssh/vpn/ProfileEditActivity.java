@@ -6,7 +6,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
-public final class ProfileEditActivity extends Activity {
+public final class ProfileEditActivity extends BaseActivity {
     private Prefs prefs;
     private Profile profile;
     private EditText name, host, port, user, pass, udpgw;

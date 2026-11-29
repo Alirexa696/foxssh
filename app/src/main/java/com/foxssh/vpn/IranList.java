@@ -71,7 +71,7 @@ public final class IranList {
             try {
                 byte[] data = download(src);
                 CidrSet s = parse(new java.io.ByteArrayInputStream(data));
-                if (s.size() < MIN_VALID) throw new IOException("لیست نامعتبر");
+                if (s.size() < MIN_VALID) throw new IOException("invalid list");
                 File tmp = new File(c.getFilesDir(), "iran_ipv4.tmp");
                 try (FileOutputStream o = new FileOutputStream(tmp)) {
                     o.write(data);
@@ -79,14 +79,14 @@ public final class IranList {
                 File dst = file(c);
                 if (!tmp.renameTo(dst)) {
                     dst.delete();
-                    if (!tmp.renameTo(dst)) throw new IOException("ذخیره نشد");
+                    if (!tmp.renameTo(dst)) throw new IOException("save failed");
                 }
                 return s.size();
             } catch (IOException e) {
                 last = e;
             }
         }
-        throw last != null ? last : new IOException("منبعی در دسترس نیست");
+        throw last != null ? last : new IOException("no source reachable");
     }
 
     private static byte[] download(String url) throws IOException {
@@ -101,7 +101,7 @@ public final class IranList {
             try (InputStream in = h.getInputStream()) {
                 while ((n = in.read(buf)) != -1) {
                     bo.write(buf, 0, n);
-                    if (bo.size() > 4 * 1024 * 1024) throw new IOException("فایل بزرگ");
+                    if (bo.size() > 4 * 1024 * 1024) throw new IOException("file too large");
                 }
             }
             return bo.toByteArray();

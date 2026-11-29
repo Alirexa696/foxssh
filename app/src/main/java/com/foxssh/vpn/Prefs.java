@@ -108,10 +108,10 @@ public final class Prefs {
 
     /** null یعنی موفق؛ وگرنه متن خطا. */
     public String addManual(String raw) {
-        if (BypassRules.classify(raw) == BypassRules.KIND_INVALID) return "ورودی نامعتبر است";
+        if (BypassRules.classify(raw) == BypassRules.KIND_INVALID) return "invalid";
         String n = BypassRules.normalizeEntry(raw);
         List<String> l = manualEntries();
-        if (l.contains(n)) return "قبلاً اضافه شده";
+        if (l.contains(n)) return "dup";
         l.add(n);
         saveManual(l);
         return null;

@@ -8,7 +8,7 @@ import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public final class LogActivity extends Activity {
+public final class LogActivity extends BaseActivity {
     private TextView log;
 
     @Override
