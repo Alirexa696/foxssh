@@ -38,7 +38,11 @@ final class DSshTunnel implements ChannelOpener {
         this.rx = rx;
     }
 
+    private volatile String fingerprint = "", serverVersion = "";
+
     String banner() { return banner; }
+    String fingerprint() { return fingerprint; }
+    String serverVersion() { return serverVersion; }
 
     boolean isAlive() {
         Session s = session;
@@ -59,6 +63,7 @@ final class DSshTunnel implements ChannelOpener {
         s.setServerAliveCountMax(2);
         s.connect(15000);
         session = s;
+        try { serverVersion = s.getServerVersion(); } catch (Throwable ignored) { }
     }
 
     /** -L: پورت محلی → host:port از سمت سرور. */
@@ -183,6 +188,7 @@ final class DSshTunnel implements ChannelOpener {
         @Override
         public synchronized int check(String host, byte[] key) {
             String fp = sha256(key);
+            fingerprint = "SHA256:" + fp;
             Properties p = new Properties();
             try (java.io.Reader r = Files.newBufferedReader(knownHosts, StandardCharsets.UTF_8)) {
                 p.load(r);

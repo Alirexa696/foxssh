@@ -98,4 +98,6 @@
     <string name="e_drop_d">The connection dropped. Please try again.</string>
     <string name="e_key_t">Server key has changed</string>
     <string name="e_fail_t">Could not connect</string>
+    <string name="e_proto_t">No SSH server on this port</string>
+    <string name="e_proto_d">Check the server port; the reply does not look like SSH.</string>
 </resources>

@@ -21,7 +21,7 @@ public final class AppLog {
 
     public static synchronized void add(String s) {
         if (LINES.size() >= MAX) LINES.pollFirst();
-        LINES.addLast(FMT.format(new Date()) + "  " + s);
+        LINES.addLast("[" + FMT.format(new Date()) + "] " + s);
     }
 
     public static synchronized void clear() {

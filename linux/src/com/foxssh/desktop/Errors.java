@@ -32,6 +32,10 @@ final class Errors {
             if (timeout) return pair("e_timeout");
             return pair("e_nonet");
         }
+        if (s.contains("invalid server") || s.contains("packet corrupt") || s.contains("algorithm negotiation")
+                || s.contains("unsupported protocol")) {
+            return pair("e_proto");
+        }
         if (s.contains("connection refused")) return pair("e_refused");
         if (s.contains("connection reset") || s.contains("broken pipe") || s.contains("end of io stream")
                 || s.contains("socket is closed") || s.contains("connection closed")) {

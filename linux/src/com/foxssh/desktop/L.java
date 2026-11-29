@@ -102,6 +102,8 @@ final class L {
         a("e_refused_d", "پورت SSH سرور را بررسی کنید و مطمئن شوید سرویس SSH فعال است.", "Check the server's SSH port and make sure the SSH service is running.");
         a("e_drop_t", "ارتباط با سرور قطع شد", "Connection lost");
         a("e_drop_d", "ارتباط در میانهٔ کار قطع شد. دوباره امتحان کنید.", "The connection dropped. Please try again.");
+        a("e_proto_t", "روی این پورت سرور SSH نیست", "No SSH server on this port");
+        a("e_proto_d", "پورت سرور را بررسی کنید؛ پاسخ سرور شبیه SSH نیست.", "Check the server port; the reply does not look like SSH.");
         a("e_key_t", "کلید سرور تغییر کرده است", "Server key has changed");
         a("e_fail_t", "اتصال برقرار نشد", "Could not connect");
         a("lang_note", "زبان برنامه", "Application language");

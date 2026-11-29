@@ -22,7 +22,7 @@ EPID=$!
 # ۲) منتظر آماده‌شدن SOCKS
 PORT=""
 for _ in $(seq 1 300); do
-  kill -0 $EPID 2>/dev/null || { wait $EPID; exit 1; }
+  kill -0 $EPID 2>/dev/null || { wait $EPID; rc=$?; [ "$rc" = 78 ] && exit 78; exit 1; }
   PORT=$(grep -m1 '^socksPort=' "$RUN/status.properties" 2>/dev/null | cut -d= -f2)
   [ -n "$PORT" ] && [ "$PORT" != "0" ] && break
   PORT=""
@@ -76,4 +76,6 @@ chown foxssh:foxssh "$RUN/vpn-up"
 
 # تا وقتی هر دو زنده‌اند منتظر می‌مانیم؛ هرکدام مرد، سرویس تمام می‌شود (و پاک‌سازی انجام می‌شود)
 wait -n $EPID $HPID
+rc=$?
+[ "$rc" = 78 ] && exit 78
 exit 1

@@ -135,10 +135,14 @@ public final class Engine {
         UdpGwMux mux = null;
         try {
             if (host.isEmpty() || user.isEmpty()) return fail(m("اطلاعات سرور ناقص است", "Server details are incomplete"));
-            log(m("اتصال به ", "Connecting to ") + host + ":" + port + m(" با کاربر ", " as ") + user);
+            log("Running on " + System.getProperty("os.name") + " " + System.getProperty("os.version")
+                    + "; Java " + System.getProperty("java.version"));
+            log(m("شروع سرویس", "Starting service"));
+            log("Using profile " + (profileName.isEmpty() ? host : profileName) + ", Address: " + host + ":" + port + ", Protocol: ssh, User: " + user);
             // تبدیل نام به IP «قبل» از تغییر مسیرها؛ برای اتصال مجدد هم از همین IP استفاده می‌شود
             final String ip = InetAddress.getByName(host).getHostAddress();
             serverIp = ip;
+            log("Resolved " + host + " to " + ip);
             writeStatus();
 
             final BypassRules rules = new BypassRules();
@@ -163,10 +167,13 @@ public final class Engine {
 
             Path hk = stateDir.resolve("known_hosts.properties");
             DSshTunnel t = new DSshTunnel(hk, tx, rx);
+            log(m("در حال اتصال به سرور", "Connecting to server"));
             t.connect(ip, host + ":" + port, port, user, pass);
             tunnel = t;
             banner = t.banner();
-            log(m("SSH وصل شد؛ طول بنر: ", "SSH connected; banner length: ") + banner.length());
+            log("Server version: " + t.serverVersion());
+            log("Fingerprint: " + t.fingerprint());
+            log(m("احراز هویت موفق برای کاربر '", "Authentication succeeded for user '") + user + "'" + (banner.isEmpty() ? "" : m("؛ طول بنر: ", "; banner length: ") + banner.length()));
             applyForwards(t);
 
             OpenerSource src = () -> {
@@ -201,8 +208,10 @@ public final class Engine {
             if (m.contains("HostKey has been changed")) {
                 m = m("کلید سرور تغییر کرده است. اگر سرور را دوباره نصب کرده‌اید، در تنظیمات «پاک‌کردن کلیدهای ذخیره‌شده» را بزنید.", "The server key has changed. If you reinstalled the server, use Settings → Forget saved server keys.");
             }
-            return fail(m);
+            log(m("خطا: ", "ERROR: ") + diagnose(m, host, port, user));
+            return fail(m, isAuth(m) ? 78 : 1); // رمز/کلید اشتباه: کد ۷۸ → سرویس خودکار دوباره تلاش نمی‌کند (بلاک نشویم)
         } finally {
+            log(m("سرویس متوقف شد", "Service stopped"));
             if (socks != null) socks.close();
             for (Socks5Server d : dynServers) d.close();
             if (mux != null) mux.close();
@@ -213,7 +222,7 @@ public final class Engine {
     }
 
     private void monitor(String host, String ip, int port, String user, String pass, BypassRules rules, Path hk)
-            throws InterruptedException {
+            throws Exception {
         int backoff = 2, tick = 0;
         while (running) {
             Thread.sleep(1000);
@@ -239,7 +248,9 @@ public final class Engine {
                 applyForwards(n);
             } catch (Exception e) {
                 n.close();
-                log(m("اتصال مجدد ناموفق: ", "Reconnect failed: ") + e.getMessage());
+                String why = e.getMessage() == null ? e.toString() : e.getMessage();
+                log(m("اتصال مجدد ناموفق: ", "Reconnect failed: ") + diagnose(why, host, port, user));
+                if (isAuth(why)) throw new IOException(why); // دوباره تلاش نکن؛ ممکن است سرور بلاک کند
                 for (int i = 0; i < backoff && running; i++) Thread.sleep(1000);
                 backoff = Math.min(backoff * 2, 30);
             }
@@ -311,12 +322,77 @@ public final class Engine {
         }
     }
 
+
+    static boolean isAuth(String raw) {
+        String s = raw == null ? "" : raw.toLowerCase(Locale.ROOT);
+        return s.contains("auth fail") || s.contains("auth cancel") || s.contains("userauth")
+                || s.contains("permission denied") || s.contains("authentication failed")
+                || s.contains("hostkey has been changed") || s.contains("server key has changed");
+    }
+
+    private static boolean netUp() {
+        for (String[] t : new String[][]{{"1.1.1.1", "443"}, {"8.8.8.8", "53"}, {"9.9.9.9", "443"}}) {
+            try (Socket s = new Socket()) {
+                s.connect(new InetSocketAddress(t[0], Integer.parseInt(t[1])), 1500);
+                return true;
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
+    /** توضیح یک‌خطی برای لاگ: کدام بخش (یوزر/رمز، سرور، پورت، اینترنت) مشکل دارد. */
+    private String diagnose(String raw, String host, int port, String user) {
+        String r = raw == null ? "" : raw;
+        String s = r.toLowerCase(Locale.ROOT);
+        String hp = host + ":" + port;
+        if (s.contains("hostkey has been changed") || s.contains("server key has changed")) {
+            return m("کلید سرور " + hp + " تغییر کرده است؛ در تنظیمات «پاک‌کردن کلیدهای ذخیره‌شده» را بزنید",
+                    "Server key for " + hp + " has changed; use Settings > Forget saved server keys");
+        }
+        if (isAuth(r)) {
+            return m("احراز هویت ناموفق: نام کاربری یا رمز عبور '" + user + "' اشتباه است (سرور " + hp + " در دسترس است). برای جلوگیری از بلاک شدن دوباره تلاش نمی‌شود",
+                    "Authentication failed: wrong username or password for '" + user + "' (server " + hp + " is reachable). Not retrying, to avoid being blocked");
+        }
+        boolean hostErr = s.contains("unknownhost") || s.contains("unresolved") || s.contains("no address associated")
+                || s.contains("name or service not known") || s.contains("nodename nor servname");
+        boolean netErr = s.contains("network is unreachable") || s.contains("no route to host");
+        boolean timeout = s.contains("timed out") || s.contains("timeout");
+        if (hostErr || netErr || timeout) {
+            if (!netUp()) return m("اینترنت وصل نیست؛ اتصال شبکه را بررسی کنید", "No internet connection - check your network");
+            if (hostErr) return m("آدرس '" + host + "' پیدا نشد؛ آدرس سرور را بررسی کنید", "Cannot resolve '" + host + "' - check the server address");
+            if (netErr) return m("شبکه به " + hp + " در دسترس نیست", "Network unreachable while connecting to " + hp);
+            return m("اتصال به " + hp + " زمان‌بر شد؛ پورت اشتباه است، سرور خاموش است یا مسدود شده",
+                    "Connection to " + hp + " timed out - wrong port, server is down, or it is blocked");
+        }
+        if (s.contains("connection refused")) {
+            return m(hp + " اتصال را نپذیرفت؛ روی این پورت سرویسی نیست (پورت SSH را بررسی کنید)",
+                    "Connection refused by " + hp + " - nothing is listening on this port (check the SSH port)");
+        }
+        if (s.contains("invalid server") || s.contains("packet corrupt") || s.contains("unsupported protocol")) {
+            return m(hp + " سرور SSH نیست (بنر SSH نامعتبر)؛ پورت را بررسی کنید", hp + " is not an SSH server (invalid SSH banner) - check the port");
+        }
+        if (s.contains("algorithm negotiation")) {
+            return m("الگوریتم مشترکی با " + hp + " وجود ندارد", "No common SSH algorithms with " + hp);
+        }
+        if (s.contains("connection reset") || s.contains("broken pipe") || s.contains("end of io stream")
+                || s.contains("socket is closed") || s.contains("connection closed")) {
+            return m("سرور ارتباط را بست؛ شاید پورت SSH نیست یا سرور این ورود را رد/محدود کرد",
+                    "Server closed the connection - the port may not be SSH, or the server rejected/limited this login");
+        }
+        return r;
+    }
+
     private int fail(String msg) {
+        return fail(msg, 1);
+    }
+
+    private int fail(String msg, int code) {
         error = msg;
         state = "stopped";
-        log(m("خطا: ", "Error: ") + msg);
+        log(m("جزئیات: ", "Details: ") + msg);
         writeStatus();
-        return 1;
+        return code;
     }
 
     private void shutdown() {
@@ -354,7 +430,7 @@ public final class Engine {
     }
 
     private synchronized void log(String s) {
-        String line = fmt.format(new Date()) + "  " + s + "\n";
+        String line = "[" + fmt.format(new Date()) + "] " + s + "\n";
         try {
             Files.write(logFile, line.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException ignored) {

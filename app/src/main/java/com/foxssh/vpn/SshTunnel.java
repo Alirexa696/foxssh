@@ -33,7 +33,11 @@ public final class SshTunnel implements ChannelOpener {
         this.rx = rx;
     }
 
+    private volatile String fingerprint = "", serverVersion = "";
+
     public String banner() { return banner; }
+    public String fingerprint() { return fingerprint; }
+    public String serverVersion() { return serverVersion; }
 
     public boolean isAlive() {
         Session s = session;
@@ -55,6 +59,7 @@ public final class SshTunnel implements ChannelOpener {
         s.setServerAliveCountMax(2);
         s.connect(15000);
         session = s;
+        try { serverVersion = s.getServerVersion(); } catch (Throwable ignored) { }
     }
 
     public void close() {
@@ -164,6 +169,7 @@ public final class SshTunnel implements ChannelOpener {
         @Override
         public int check(String host, byte[] key) {
             String fp = sha256(key);
+            fingerprint = "SHA256:" + fp;
             String saved = prefs.hostKey(id);
             if (saved == null) {
                 prefs.setHostKey(id, fp);

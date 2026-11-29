@@ -100,19 +100,27 @@ public final class VpnTunnelService extends VpnService {
         setStatus(VpnState.CONNECTING);
         Profile pr = p.selected();
         try {
+            logHeader();
+            AppLog.add("Starting service");
             if (pr == null) throw new IOException(getString(R.string.err_no_profile));
-            AppLog.add("اتصال به " + pr.host + ":" + pr.port + " با کاربر " + pr.user);
+            AppLog.add("Using profile " + pr.title() + ", Address: " + pr.host + ":" + pr.port + ", Protocol: ssh, User: " + pr.user);
+            if (!ErrorText.hasNet(this)) throw new IOException("No internet connection: network is unreachable");
+            String ip = java.net.InetAddress.getByName(pr.host).getHostAddress();
+            AppLog.add("Resolved " + pr.host + " to " + ip);
             BypassRules r = new BypassRules();
             r.setEnabled(p.bypassEnabled());
             loadRules(r);
             rules = r;
-            AppLog.add("لیست ایران: " + r.iranCount() + " رنج، بایپس " + (p.bypassEnabled() ? "روشن" : "خاموش"));
+            AppLog.add("Iran list: " + r.iranCount() + " ranges, bypass " + (p.bypassEnabled() ? "on" : "off"));
 
             SshTunnel t = new SshTunnel(p, tx, rx);
+            AppLog.add("Connecting to server");
             t.connect(pr.host, pr.port, pr.user, pr.pass);
             tunnel = t;
             VpnState.banner = t.banner();
-            AppLog.add("SSH وصل شد؛ طول بنر: " + t.banner().length());
+            AppLog.add("Server version: " + t.serverVersion());
+            AppLog.add("Fingerprint: " + t.fingerprint());
+            AppLog.add("Authentication succeeded for user '" + pr.user + "'" + (t.banner().isEmpty() ? "" : "; server banner: " + t.banner().length() + " chars"));
 
             OpenerSource src = () -> {
                 SshTunnel c = tunnel;
@@ -122,7 +130,8 @@ public final class VpnTunnelService extends VpnService {
             socks = new Socks5Server(src, r, mux);
             int port = socks.start();
             VpnState.socksPort = port;
-            AppLog.add("SOCKS محلی روی 127.0.0.1:" + port + "، udpgw=" + pr.udpgw);
+            AppLog.add("SSH SOCKS forwarding listening on 127.0.0.1:" + port + ", udpgw port " + pr.udpgw);
+            AppLog.add("Preparing VPN routes");
 
             Builder b = new Builder()
                     .setSession(getString(R.string.app_name))
@@ -150,8 +159,9 @@ public final class VpnTunnelService extends VpnService {
             if (!hev.TProxyStartService(cfg.getAbsolutePath(), tun.getFd())) {
                 throw new IOException("tun2socks");
             }
-            AppLog.add("tun2socks شروع شد؛ DNS: " + p.dns1() + (p.dns2().isEmpty() ? "" : "، " + p.dns2())
-                    + "، IPv6 " + (p.ipv6() ? "روشن" : "خاموش"));
+            AppLog.add("VPN service started; DNS: " + p.dns1() + (p.dns2().isEmpty() ? "" : ", " + p.dns2())
+                    + ", IPv6 " + (p.ipv6() ? "on" : "off"));
+            AppLog.add("Checking UDP support…");
 
             VpnState.since = System.currentTimeMillis();
             setStatus(VpnState.CONNECTED);
@@ -164,7 +174,8 @@ public final class VpnTunnelService extends VpnService {
         } catch (Exception e) {
             String m = e.getMessage() == null ? e.toString() : e.getMessage();
             VpnState.error = m;
-            AppLog.add("خطا: " + m);
+            if (pr != null) AppLog.add("ERROR: " + ErrorText.diagnose(this, m, pr.host, pr.port, pr.user));
+            AppLog.add("Details: " + m);
         } finally {
             cleanup();
         }
@@ -185,7 +196,7 @@ public final class VpnTunnelService extends VpnService {
                 byte[] r = new byte[10];
                 in.readFully(r);
                 if (r[1] != 0) {
-                    AppLog.add("تست تونل ✗ (کد SOCKS " + r[1] + ") — سرور کانال به اینترنت را نمی‌دهد؟ AllowTcpForwarding را بررسی کنید");
+                    AppLog.add("Tunnel test failed (SOCKS code " + r[1] + ") - the server refuses outbound channels; check AllowTcpForwarding");
                     return;
                 }
                 o.write("HEAD / HTTP/1.0\r\nHost: 1.1.1.1\r\n\r\n".getBytes("US-ASCII"));
@@ -193,14 +204,14 @@ public final class VpnTunnelService extends VpnService {
                 StringBuilder line = new StringBuilder();
                 int c;
                 while ((c = in.read()) != -1 && c != '\n' && line.length() < 100) line.append((char) c);
-                AppLog.add("تست تونل ✓ پاسخ 1.1.1.1: " + line.toString().trim());
+                AppLog.add("Tunnel test OK: " + line.toString().trim());
             } catch (Exception e) {
-                AppLog.add("تست تونل ✗ " + e);
+                AppLog.add("Tunnel test failed: " + e);
             }
         }, "fox-selftest").start();
     }
 
-    private void monitor(Prefs p, Profile pr) throws InterruptedException {
+    private void monitor(Prefs p, Profile pr) throws Exception {
         int backoff = 2;
         int tick = 0;
         while (running) {
@@ -233,6 +244,9 @@ public final class VpnTunnelService extends VpnService {
                 if (!n.banner().isEmpty() && VpnState.banner.isEmpty()) VpnState.banner = n.banner();
             } catch (Exception e) {
                 n.close();
+                String why = e.getMessage() == null ? e.toString() : e.getMessage();
+                AppLog.add("Reconnect failed: " + ErrorText.diagnose(this, why, pr.host, pr.port, pr.user));
+                if (ErrorText.isAuth(why)) throw new IOException(why); // رمز/کلید اشتباه: دوباره تلاش نکن (بلاک نشویم)
                 for (int i = 0; i < backoff && running; i++) Thread.sleep(1000);
                 backoff = Math.min(backoff * 2, 30);
             }
@@ -243,7 +257,7 @@ public final class VpnTunnelService extends VpnService {
         try {
             long[] st = hev == null ? null : hev.TProxyGetStats();
             if (st != null && st.length >= 4) {
-                AppLog.add("tun2socks: ارسال " + st[0] + " بسته/" + st[1] + "B ، دریافت " + st[2] + " بسته/" + st[3] + "B");
+                AppLog.add("Traffic: sent " + st[0] + " pkts/" + st[1] + " B, received " + st[2] + " pkts/" + st[3] + " B");
             }
         } catch (Throwable ignored) {
         }
@@ -264,8 +278,30 @@ public final class VpnTunnelService extends VpnService {
                 + "  tcp-read-write-timeout: 300000\n  udp-read-write-timeout: 60000\n  log-level: warn\n";
     }
 
+    private void logHeader() {
+        String ver = "?";
+        try {
+            ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+        }
+        AppLog.add("App version " + ver);
+        AppLog.add("Running on " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL
+                + "; Android " + android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")");
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            String t = nc == null ? "none"
+                    : nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
+                    : nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) ? "Cellular"
+                    : nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) ? "Ethernet" : "other";
+            AppLog.add(nc == null ? "Network down" : "Network up (" + t + ")");
+        } catch (Exception ignored) {
+        }
+    }
+
     private void cleanup() {
         running = false;
+        AppLog.add("Service stopped");
         try {
             if (hev != null) hev.TProxyStopService();
         } catch (Throwable ignored) {

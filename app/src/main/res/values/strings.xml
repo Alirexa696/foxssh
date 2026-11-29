@@ -98,4 +98,6 @@
     <string name="e_drop_d">ارتباط در میانهٔ کار قطع شد. دوباره امتحان کنید.</string>
     <string name="e_key_t">کلید سرور تغییر کرده است</string>
     <string name="e_fail_t">اتصال برقرار نشد</string>
+    <string name="e_proto_t">روی این پورت سرور SSH نیست</string>
+    <string name="e_proto_d">پورت سرور را بررسی کنید؛ پاسخ سرور شبیه SSH نیست.</string>
 </resources>
