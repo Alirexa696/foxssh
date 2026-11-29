@@ -35,6 +35,8 @@ public final class SshTunnel implements ChannelOpener {
 
     private volatile String fingerprint = "", serverVersion = "";
 
+    private volatile boolean cancelled;
+
     public String banner() { return banner; }
     public String fingerprint() { return fingerprint; }
     public String serverVersion() { return serverVersion; }
@@ -45,24 +47,47 @@ public final class SshTunnel implements ChannelOpener {
     }
 
     public void connect(final String host, final int port, String user, final String pass) throws JSchException {
+        try {
+            attempt(host, port, user, pass, "password");
+        } catch (JSchException e) {
+            String m = e.getMessage() == null ? "" : e.getMessage().toLowerCase(java.util.Locale.ROOT);
+            // فقط اگر سرور password را اصلاً پیشنهاد نداده و keyboard-interactive دارد، یک بار با آن امتحان می‌کنیم
+            if (!cancelled && m.contains("auth fail") && m.contains("keyboard-interactive") && !m.contains("password")) {
+                attempt(host, port, user, pass, "keyboard-interactive");
+            } else {
+                throw e;
+            }
+        }
+    }
+
+    private void attempt(final String host, final int port, String user, final String pass, String method) throws JSchException {
         final String hostId = host + ":" + port;
         jsch.setHostKeyRepository(new TofuRepo(hostId));
         Session s = jsch.getSession(user, host, port);
         s.setPassword(pass);
         s.setUserInfo(new Info(pass));
         s.setConfig("StrictHostKeyChecking", "yes");
-        s.setConfig("PreferredAuthentications", "password,keyboard-interactive");
+        s.setConfig("PreferredAuthentications", method);
+        s.setConfig("NumberOfPasswordPrompts", "1"); // فقط یک بار رمز را بفرست (بلاک نشویم)
         // سازگاری با سرورهای قدیمی‌تر (در انتهای فهرست پیش‌فرض)
         s.setConfig("server_host_key", JSch.getConfig("server_host_key") + ",ssh-rsa");
         s.setConfig("kex", JSch.getConfig("kex") + ",diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1");
         s.setServerAliveInterval(20000);
         s.setServerAliveCountMax(2);
-        s.connect(15000);
-        session = s;
+        session = s; // تا با «قطع» وسط اتصال هم بشود بست
+        try {
+            s.connect(15000);
+        } catch (JSchException e) {
+            session = null;
+            try { s.disconnect(); } catch (Throwable ignored) { }
+            throw e;
+        }
+        if (cancelled) { s.disconnect(); throw new JSchException("cancelled"); }
         try { serverVersion = s.getServerVersion(); } catch (Throwable ignored) { }
     }
 
     public void close() {
+        cancelled = true;
         Session s = session;
         session = null;
         if (s != null) s.disconnect();
@@ -142,11 +167,12 @@ public final class SshTunnel implements ChannelOpener {
 
     private final class Info implements UserInfo, UIKeyboardInteractive {
         private final String pass;
+        private boolean kiUsed;
         Info(String pass) { this.pass = pass; }
 
         @Override public String getPassphrase() { return null; }
         @Override public String getPassword() { return pass; }
-        @Override public boolean promptPassword(String m) { return true; }
+        @Override public boolean promptPassword(String m) { return false; } // تکرار رمز اشتباه ممنوع
         @Override public boolean promptPassphrase(String m) { return false; }
         @Override public boolean promptYesNo(String m) { return false; }
 
@@ -157,6 +183,8 @@ public final class SshTunnel implements ChannelOpener {
 
         @Override
         public String[] promptKeyboardInteractive(String dest, String name, String instr, String[] prompt, boolean[] echo) {
+            if (kiUsed) return null; // دفعهٔ دوم: لغو، نه تکرار
+            kiUsed = true;
             return prompt != null && prompt.length >= 1 ? new String[]{pass} : new String[0];
         }
     }

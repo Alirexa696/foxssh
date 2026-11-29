@@ -55,6 +55,8 @@ public final class VpnTunnelService extends VpnService {
         String a = intent == null ? null : intent.getAction();
         if (ACTION_DISCONNECT.equals(a)) {
             running = false;
+            SshTunnel inflight = tunnel;
+            if (inflight != null) inflight.close(); // اتصال نیمه‌کاره را همان لحظه می‌بندد
             if (worker != null) worker.interrupt();
             if (worker == null) {
                 stopForeground(true);
@@ -115,8 +117,8 @@ public final class VpnTunnelService extends VpnService {
 
             SshTunnel t = new SshTunnel(p, tx, rx);
             AppLog.add("Connecting to server");
+            tunnel = t; // تا دکمهٔ «قطع» وسط اتصال هم کار کند
             t.connect(pr.host, pr.port, pr.user, pr.pass);
-            tunnel = t;
             VpnState.banner = t.banner();
             AppLog.add("Server version: " + t.serverVersion());
             AppLog.add("Fingerprint: " + t.fingerprint());
@@ -173,9 +175,13 @@ public final class VpnTunnelService extends VpnService {
             // قطع توسط کاربر
         } catch (Exception e) {
             String m = e.getMessage() == null ? e.toString() : e.getMessage();
+            if (!running) {
+                AppLog.add("Cancelled by user");
+            } else {
             VpnState.error = m;
             if (pr != null) AppLog.add("ERROR: " + ErrorText.diagnose(this, m, pr.host, pr.port, pr.user));
             AppLog.add("Details: " + m);
+            }
         } finally {
             cleanup();
         }
