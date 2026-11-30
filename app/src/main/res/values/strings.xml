@@ -100,4 +100,22 @@
     <string name="e_fail_t">اتصال برقرار نشد</string>
     <string name="e_proto_t">روی این پورت سرور SSH نیست</string>
     <string name="e_proto_d">پورت سرور را بررسی کنید؛ پاسخ سرور شبیه SSH نیست.</string>
+    <string name="menu_about">درباره</string>
+    <string name="about_version">نسخه %1$s (بیلد %2$d)</string>
+    <string name="about_desc">تونل SSH با VPN سراسری، بایپس ترافیک ایران و اتصال پایدار. متن‌باز.</string>
+    <string name="update_title">آپدیت از GitHub</string>
+    <string name="update_hint">برای بررسی نسخهٔ جدید دکمهٔ زیر را بزنید.</string>
+    <string name="update_check">بررسی آپدیت</string>
+    <string name="update_checking">در حال بررسی…</string>
+    <string name="update_latest">نسخهٔ شما به‌روز است.</string>
+    <string name="update_available">نسخهٔ جدید %1$s موجود است.</string>
+    <string name="update_download">دانلود و نصب</string>
+    <string name="update_downloading">در حال دانلود… %1$d%%</string>
+    <string name="update_installing">در حال آماده‌سازی نصب…</string>
+    <string name="update_net_failed">اتصال به GitHub ممکن نشد. اینترنت را بررسی کنید؛ اگر GitHub بسته است ابتدا به VPN وصل شوید.</string>
+    <string name="update_no_apk">برای این نسخه فایل APK پیدا نشد.</string>
+    <string name="update_bad_hash">فایل دانلودشده سالم نیست (checksum نادرست). دوباره امتحان کنید.</string>
+    <string name="update_perm">اجازهٔ «نصب برنامه‌های ناشناس» را برای Fox VPN روشن کنید و دوباره دکمه را بزنید.</string>
+    <string name="update_sig_conflict">امضای این نسخه با نسخهٔ نصب‌شده فرق دارد. یک‌بار برنامه را حذف و نسخهٔ جدید را نصب کنید.</string>
+    <string name="update_install_failed">نصب ناموفق بود: %1$s</string>
 </resources>

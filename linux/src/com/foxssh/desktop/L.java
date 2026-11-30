@@ -90,6 +90,24 @@ final class L {
         a("menu_exit", "خروج", "Exit");
         a("about_text", "Fox VPN نسخهٔ ۱٫۰٫۰\nتونل SSH برای کل سیستم (Ubuntu)\nخروج از برنامه اتصال را قطع نمی‌کند؛ با دکمهٔ پاور قطع کنید.",
                 "Fox VPN v1.0.0\nSystem-wide SSH tunnel for Ubuntu\nClosing the window does not disconnect; use the power button.");
+        a("about_desc", "تونل SSH برای کل سیستم، بایپس ترافیک ایران و اتصال پایدار. متن‌باز.", "System-wide SSH tunnel with Iran traffic bypass and a resilient connection. Open source.");
+        a("about_version", "نسخه ", "Version ");
+        a("upd_title", "آپدیت از GitHub", "Update from GitHub");
+        a("upd_hint", "برای بررسی نسخهٔ جدید دکمهٔ زیر را بزنید.", "Click the button below to check for a new version.");
+        a("upd_check", "بررسی آپدیت", "Check for updates");
+        a("upd_checking", "در حال بررسی…", "Checking…");
+        a("upd_latest", "نسخهٔ شما به‌روز است.", "You are up to date.");
+        a("upd_available", "نسخهٔ جدید موجود است: ", "New version available: ");
+        a("upd_install", "دانلود و نصب", "Download and install");
+        a("upd_downloading", "در حال دانلود… ", "Downloading… ");
+        a("upd_installing", "در حال نصب…", "Installing…");
+        a("upd_net", "اتصال به GitHub ممکن نشد. اینترنت را بررسی کنید؛ اگر GitHub بسته است ابتدا به VPN وصل شوید.", "Could not reach GitHub. Check your internet; if GitHub is blocked, connect to the VPN first.");
+        a("upd_noasset", "برای این سیستم فایل نصب در ریلیز پیدا نشد.", "No installer for this system was found in the release.");
+        a("upd_hash", "فایل دانلودشده سالم نیست (checksum نادرست).", "The downloaded file is corrupt (bad checksum).");
+        a("upd_done_linux", "آپدیت نصب شد. برنامه بسته می‌شود؛ دوباره آن را باز کنید.", "Update installed. The app will close; please open it again.");
+        a("upd_done_win", "نصب‌کنندهٔ آپدیت اجرا شد. برنامه بسته می‌شود.", "The update installer has started. The app will close.");
+        a("upd_warn", "با نصب آپدیت اتصال VPN قطع می‌شود.", "Installing the update will disconnect the VPN.");
+        a("upd_fail", "نصب ناموفق: ", "Installation failed: ");
         a("e_auth_t", "نام کاربری یا رمز عبور اشتباه است", "Wrong username or password");
         a("e_auth_d", "اطلاعات ورود کانفیگ را بررسی و اصلاح کنید.", "Check and correct the login details of this config.");
         a("e_nonet_t", "اینترنت وصل نیست", "No internet connection");

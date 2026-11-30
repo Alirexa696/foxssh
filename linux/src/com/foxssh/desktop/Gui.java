@@ -574,7 +574,7 @@ public final class Gui {
         m.add(row(L.t("menu_settings"), Ui.Icon.GEAR, this::openSettings));
         m.add(row(logOpen ? L.t("menu_logs_close") : L.t("menu_logs"), Ui.Icon.FOLDER, this::toggleLog));
         m.addSeparator();
-        m.add(row(L.t("menu_about"), Ui.Icon.INFO, () -> JOptionPane.showMessageDialog(frame, L.t("about_text"), L.t("menu_about"), JOptionPane.PLAIN_MESSAGE)));
+        m.add(row(L.t("menu_about"), Ui.Icon.INFO, () -> new AboutDialog(frame).setVisible(true)));
         m.add(row(L.t("menu_exit"), Ui.Icon.EXIT, () -> System.exit(0)));
         return m;
     }
@@ -1512,6 +1512,153 @@ public final class Gui {
 
         private static boolean ok(String s) {
             return com.foxssh.vpn.core.CidrSet.parseIp(s.trim()) >= 0;
+        }
+    }
+
+    /** درباره: نسخه، آدرس گیت‌هاب و آپدیت از GitHub Releases. */
+    private static final class AboutDialog extends JDialog {
+        private final JLabel status = Ui.label(L.t("upd_hint"), Ui.TEXT, 13f, Font.PLAIN);
+        private final javax.swing.JProgressBar bar = new javax.swing.JProgressBar(0, 100);
+        private final Ui.RoundButton check = Ui.button(L.t("upd_check"), Ui.ACCENT);
+        private final Ui.RoundButton install = Ui.button(L.t("upd_install"), Ui.ACCENT);
+        private Updater.Info found;
+        private volatile boolean busy;
+
+        AboutDialog(JFrame owner) {
+            super(owner, L.t("menu_about"), true);
+            JPanel p = vbox();
+            JLabel title = Ui.label("Fox VPN", Ui.TEXT, 24f, Font.BOLD);
+            title.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            p.add(title);
+            JLabel ver = Ui.label(L.t("about_version") + Updater.current(), Ui.MUTED, 13f, Font.PLAIN);
+            ver.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            p.add(ver);
+            p.add(Box.createVerticalStrut(10));
+            JLabel desc = Ui.label("<html><div style='text-align:center;width:330px'>" + L.t("about_desc") + "</div></html>", Ui.MUTED, 12f, Font.PLAIN);
+            desc.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            p.add(desc);
+            p.add(Box.createVerticalStrut(14));
+
+            JLabel git = Ui.label(Updater.REPO_URL, Ui.ACCENT, 13f, Font.PLAIN);
+            git.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            git.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            git.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override public void mouseClicked(java.awt.event.MouseEvent e) { openUrl(Updater.REPO_URL); }
+            });
+            p.add(git);
+            p.add(Box.createVerticalStrut(18));
+
+            JLabel head = Ui.label(L.t("upd_title"), Ui.ACCENT, 13f, Font.BOLD);
+            head.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            p.add(head);
+            p.add(Box.createVerticalStrut(6));
+            status.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            p.add(status);
+            p.add(Box.createVerticalStrut(8));
+            bar.setVisible(false);
+            bar.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            p.add(bar);
+            install.setVisible(false);
+            for (Ui.RoundButton b : new Ui.RoundButton[]{check, install}) {
+                b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+                b.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+                p.add(Box.createVerticalStrut(8));
+                p.add(b);
+            }
+            check.addActionListener(e -> doCheck());
+            install.addActionListener(e -> doInstall());
+            setContentPane(p);
+            orient(this);
+            ltr(git);
+            setSize(420, 400);
+            setLocationRelativeTo(owner);
+        }
+
+        private static void openUrl(String u) {
+            try {
+                if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                    java.awt.Desktop.getDesktop().browse(new java.net.URI(u));
+                    return;
+                }
+                new ProcessBuilder("xdg-open", u).start();
+            } catch (Exception ignored) {
+            }
+        }
+
+        private void say(String t) {
+            status.setText("<html><div style='text-align:center;width:340px'>" + esc(t).replace("\n", "<br>") + "</div></html>");
+        }
+
+        private void doCheck() {
+            if (busy) return;
+            busy = true;
+            found = null;
+            install.setVisible(false);
+            check.setEnabled(false);
+            say(L.t("upd_checking"));
+            new Thread(() -> {
+                Updater.Info info = null;
+                String err = null;
+                try {
+                    info = Updater.latest();
+                } catch (Exception e) {
+                    err = L.t("upd_net");
+                }
+                final Updater.Info fi = info;
+                final String fe = err;
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    busy = false;
+                    check.setEnabled(true);
+                    if (fe != null) say(fe);
+                    else if (fi == null || !Updater.newer(fi.version, Updater.current())) say(L.t("upd_latest"));
+                    else if (fi.url.isEmpty()) say(L.t("upd_noasset"));
+                    else {
+                        found = fi;
+                        say(L.t("upd_available") + fi.version + "\n" + L.t("upd_warn"));
+                        install.setVisible(true);
+                    }
+                });
+            }, "upd-check").start();
+        }
+
+        private void doInstall() {
+            if (busy || found == null) return;
+            busy = true;
+            check.setEnabled(false);
+            install.setEnabled(false);
+            bar.setValue(0);
+            bar.setVisible(true);
+            final Updater.Info info = found;
+            new Thread(() -> {
+                String err = null;
+                boolean ok = false;
+                try {
+                    java.nio.file.Path f = Updater.download(info, pct -> javax.swing.SwingUtilities.invokeLater(() -> {
+                        bar.setValue(pct);
+                        say(L.t("upd_downloading") + pct + "%");
+                    }));
+                    javax.swing.SwingUtilities.invokeLater(() -> say(L.t("upd_installing")));
+                    String r = Updater.install(f);
+                    if (r == null) ok = true;
+                    else if (!"cancelled".equals(r)) err = L.t("upd_fail") + r;
+                } catch (Exception e) {
+                    err = "checksum".equals(e.getMessage()) ? L.t("upd_hash") : L.t("upd_net");
+                }
+                final String fe = err;
+                final boolean fok = ok;
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    busy = false;
+                    check.setEnabled(true);
+                    install.setEnabled(true);
+                    bar.setVisible(false);
+                    if (fok) {
+                        JOptionPane.showMessageDialog(this, Platform.WIN ? L.t("upd_done_win") : L.t("upd_done_linux"));
+                        System.exit(0);
+                    } else if (fe != null) {
+                        say(fe);
+                    }
+                });
+            }, "upd-install").start();
         }
     }
 }

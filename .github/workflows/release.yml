@@ -1,0 +1,64 @@
+name: Release
+# ساخت نسخهٔ رسمی: روی گیت‌هاب یک تگ مثل v1.2.0 بسازید (یا git tag v1.2.0 && git push origin v1.2.0).
+# هر سه برنامه (APK، deb، نصب‌کنندهٔ ویندوز) با همان نسخه ساخته و در Releases منتشر می‌شوند؛
+# برنامه‌ها آپدیت را از همین‌جا می‌گیرند.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - id: v
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "تگ باید مثل v1.2.3 باشد"; exit 1; }
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.v }}
+    secrets: inherit
+
+  linux:
+    needs: version
+    uses: ./.github/workflows/linux.yml
+    with:
+      version: ${{ needs.version.outputs.v }}
+
+  windows:
+    needs: version
+    uses: ./.github/workflows/windows.yml
+    with:
+      version: ${{ needs.version.outputs.v }}
+
+  publish:
+    needs: [version, android, linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.v }}
+        run: |
+          mkdir out
+          cp dl/FoxSSH-apk/*.apk "out/FoxVPN-$V.apk"
+          cp dl/foxssh-deb/*.deb out/
+          cp dl/foxvpn-windows/FoxVPN-Setup-*.exe out/
+          cp dl/foxvpn-windows/FoxVPN-portable.zip "out/FoxVPN-portable-$V.zip"
+          cd out
+          for f in *; do sha256sum "$f" | cut -d' ' -f1 > "$f.sha256"; done
+          ls -l
+          cd ..
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "Fox VPN $V" --generate-notes

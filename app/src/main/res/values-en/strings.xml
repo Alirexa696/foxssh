@@ -100,4 +100,22 @@
     <string name="e_fail_t">Could not connect</string>
     <string name="e_proto_t">No SSH server on this port</string>
     <string name="e_proto_d">Check the server port; the reply does not look like SSH.</string>
+    <string name="menu_about">About</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
+    <string name="about_desc">SSH tunnel with system-wide VPN, Iran traffic bypass and a resilient connection. Open source.</string>
+    <string name="update_title">Update from GitHub</string>
+    <string name="update_hint">Tap the button below to check for a new version.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_latest">You are up to date.</string>
+    <string name="update_available">New version %1$s is available.</string>
+    <string name="update_download">Download and install</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_installing">Preparing installation…</string>
+    <string name="update_net_failed">Could not reach GitHub. Check your internet; if GitHub is blocked, connect to the VPN first.</string>
+    <string name="update_no_apk">No APK file was found for this release.</string>
+    <string name="update_bad_hash">The downloaded file is corrupt (bad checksum). Please try again.</string>
+    <string name="update_perm">Allow \"Install unknown apps\" for Fox VPN, then tap the button again.</string>
+    <string name="update_sig_conflict">This version is signed differently from the installed one. Uninstall the app once, then install the new version.</string>
+    <string name="update_install_failed">Installation failed: %1$s</string>
 </resources>

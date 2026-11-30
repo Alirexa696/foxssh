@@ -68,10 +68,12 @@ public final class MainActivity extends BaseActivity implements VpnState.Listene
             m.getMenu().add(0, 1, 0, R.string.menu_configs);
             m.getMenu().add(0, 2, 1, R.string.menu_settings);
             m.getMenu().add(0, 3, 2, R.string.menu_logs);
+            m.getMenu().add(0, 4, 3, R.string.menu_about);
             m.setOnMenuItemClickListener(it -> {
                 switch (it.getItemId()) {
                     case 1: startActivity(new Intent(this, ProfilesActivity.class)); break;
                     case 2: startActivity(new Intent(this, SettingsActivity.class)); break;
+                    case 4: startActivity(new Intent(this, AboutActivity.class)); break;
                     default: startActivity(new Intent(this, LogActivity.class));
                 }
                 return true;

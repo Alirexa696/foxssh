@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
 
 jobs:
   build:
@@ -33,10 +38,18 @@ jobs:
           fi
       - name: Build
         env:
+          FOX_VERSION: ${{ inputs.version }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
+      - name: Show signing certificate
+        run: |
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "::warning::KEYSTORE_BASE64 تنظیم نشده؛ APK با کلید debug تصادفی امضا شد و آپدیت روی نسخهٔ قبلی نصب نمی‌شود. tools/setup-android-signing.sh را یک‌بار اجرا کنید."
+          fi
+          APKSIGNER="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner | tail -1)"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/*.apk | grep -i "SHA-256" || true
       - uses: actions/upload-artifact@v4
         with:
           name: FoxSSH-apk

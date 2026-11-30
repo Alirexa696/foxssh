@@ -1,6 +1,11 @@
 name: Build Linux .deb
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
   push:
     paths:
       - 'linux/**'
@@ -23,6 +28,8 @@ jobs:
       - name: Fetch JSch
         run: curl -fsSL -o /tmp/jsch.jar https://repo1.maven.org/maven2/com/github/mwiede/jsch/0.2.19/jsch-0.2.19.jar
       - name: Build .deb
+        env:
+          VERSION: ${{ inputs.version }}
         run: JSCH_JAR=/tmp/jsch.jar HEV_BIN=/tmp/hev/bin/hev-socks5-tunnel ./linux/build.sh
       - uses: actions/upload-artifact@v4
         with:
