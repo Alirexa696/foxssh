@@ -118,4 +118,5 @@
     <string name="update_perm">Allow \"Install unknown apps\" for Fox VPN, then tap the button again.</string>
     <string name="update_sig_conflict">This version is signed differently from the installed one. Uninstall the app once, then install the new version.</string>
     <string name="update_install_failed">Installation failed: %1$s</string>
+    <string name="add_tile">Add Fox VPN to quick settings</string>
 </resources>

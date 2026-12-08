@@ -24,6 +24,9 @@
                 android:text="@string/lang_en" android:textColor="@color/text" />
         </RadioGroup>
 
+        <Button android:id="@+id/addTile" style="@style/Btn" android:text="@string/add_tile"
+            android:visibility="gone" />
+
         <TextView
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="20dp" android:text="@string/dns_section"

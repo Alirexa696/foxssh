@@ -39,6 +39,18 @@ public final class SettingsActivity extends BaseActivity {
             }
         });
 
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            android.widget.Button at = findViewById(R.id.addTile);
+            at.setVisibility(android.view.View.VISIBLE);
+            at.setOnClickListener(v -> {
+                android.app.StatusBarManager sbm = getSystemService(android.app.StatusBarManager.class);
+                sbm.requestAddTileService(new android.content.ComponentName(this, FoxTileService.class),
+                        getString(R.string.app_name),
+                        android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_tile),
+                        getMainExecutor(), r -> { });
+            });
+        }
+
         findViewById(R.id.manageBypass).setOnClickListener(v -> startActivity(new Intent(this, BypassActivity.class)));
         findViewById(R.id.viewLog).setOnClickListener(v -> startActivity(new Intent(this, LogActivity.class)));
         findViewById(R.id.forgetKeys).setOnClickListener(v -> {
