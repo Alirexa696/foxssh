@@ -29,14 +29,14 @@ import java.io.InputStream;
 
 /** اجزای ظاهری مشترک: رنگ‌ها، فونت وزیرمتن، دکمهٔ پاور، کارت. */
 final class Ui {
-    static final Color BG = new Color(0x0A1020), BAR = new Color(0x111A30), CARD = new Color(0x15203A),
-            FIELD = new Color(0x1B2845), ACCENT = new Color(0x2D9CFF), TEXT = new Color(0xE8EEF9),
-            MUTED = new Color(0x8895B3), OK = new Color(0x2ECC71), BAD = new Color(0xFF5C5C),
-            DARK_BTN = new Color(0x22324F);
+    static final Color BG = new Color(0x121214), BAR = new Color(0x1C1D1F), CARD = new Color(0x222326),
+            FIELD = new Color(0x292A2D), ACCENT = new Color(0x3DDC97), TEXT = new Color(0xEFF0F2),
+            MUTED = new Color(0x9B9CA0), OK = new Color(0x2ECC71), BAD = new Color(0xFF5C5C),
+            DARK_BTN = new Color(0x303235);
     // پالت «سرمه‌ای» رابط اصلی (آبی کم‌اشباع، لبه‌های فولادی)
-    static final Color BG0 = new Color(0x070D1C), BG1 = new Color(0x0F1B38), GLOW = new Color(0x4468A8),
-            CYAN = new Color(0x5B9BDB), GREEN = new Color(0x2BE07A), PANEL_TOP = new Color(0x182B55),
-            PANEL_BOT = new Color(0x0E1A38), SOFT = new Color(0xB4C0DA);
+    static final Color BG0 = new Color(0x0F0F11), BG1 = new Color(0x1E1F22), GLOW = new Color(0x656970),
+            CYAN = new Color(0x939BA3), GREEN = new Color(0x2BE07A), PANEL_TOP = new Color(0x2E3034),
+            PANEL_BOT = new Color(0x1D1F22), SOFT = new Color(0xC5C6C9);
 
     static Color alpha(Color c, int a) {
         return new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.max(0, Math.min(255, a)));
@@ -398,7 +398,7 @@ final class Ui {
             float cx = w / 2f, cy = h / 2f, R = Math.min(w, h) / 2f - 1;
             boolean on = state == ON, busy = state == BUSY;
             Color glow = on ? GREEN : GLOW;
-            Color bright = on ? new Color(0xA6FFCB) : busy ? CYAN : (hover ? new Color(0xB4CBEE) : new Color(0x8EB0E4));
+            Color bright = on ? new Color(0xA6FFCB) : busy ? CYAN : (hover ? new Color(0xCED0D4) : new Color(0xB4B8BE));
             // هالهٔ بیرونی
             g2.setPaint(new RadialGradientPaint(cx, cy, R, new float[]{0f, 0.60f, 0.78f, 1f},
                     new Color[]{alpha(glow, 0), alpha(glow, on ? 90 : 60), alpha(glow, on ? 38 : 22), alpha(glow, 0)}));
@@ -414,22 +414,22 @@ final class Ui {
             g2.setStroke(new BasicStroke(7f));
             g2.draw(new Ellipse2D.Float(cx - r2, cy - r2, 2 * r2, 2 * r2));
             // بدنهٔ تیره
-            g2.setColor(on ? new Color(0x072A1E) : new Color(0x0A1730));
+            g2.setColor(on ? new Color(0x072A1E) : new Color(0x18191C));
             g2.fill(new Ellipse2D.Float(cx - r2, cy - r2, 2 * r2, 2 * r2));
             g2.setColor(bright);
             g2.setStroke(new BasicStroke(3f));
             g2.draw(new Ellipse2D.Float(cx - r2, cy - r2, 2 * r2, 2 * r2));
             // دیسک داخلی
             float r4 = R * 0.52f;
-            Color top = on ? new Color(0x45E890) : new Color(0x2F4D86);
-            Color bot = on ? new Color(0x118A48) : new Color(0x14264F);
+            Color top = on ? new Color(0x45E890) : new Color(0x4D5056);
+            Color bot = on ? new Color(0x118A48) : new Color(0x292B30);
             g2.setPaint(new GradientPaint(0, cy - r4, top, 0, cy + r4, bot));
             g2.fill(new Ellipse2D.Float(cx - r4, cy - r4, 2 * r4, 2 * r4));
             g2.setColor(new Color(255, 255, 255, on ? 70 : 38));
             g2.setStroke(new BasicStroke(1.4f));
             g2.draw(new Ellipse2D.Float(cx - r4, cy - r4, 2 * r4, 2 * r4));
             if (busy) {
-                g2.setColor(new Color(0x2A3D66));
+                g2.setColor(new Color(0x3E4044));
                 g2.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.draw(new Ellipse2D.Float(cx - r2, cy - r2, 2 * r2, 2 * r2));
                 g2.setColor(CYAN);
@@ -449,7 +449,7 @@ final class Ui {
 
     private static Border fieldBorder() {
         return BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0x2B3A5C), 1, true), BorderFactory.createEmptyBorder(6, 10, 6, 10));
+                BorderFactory.createLineBorder(new Color(0x3A3C3F), 1, true), BorderFactory.createEmptyBorder(6, 10, 6, 10));
     }
 
     static JTextField field() {
@@ -487,7 +487,7 @@ final class Ui {
     /** کارت شیشه‌ای با لبهٔ درخشان. */
     static class GlowCard extends JPanel {
         private final int arc;
-        private Color edge = new Color(0x4C72B4);
+        private Color edge = new Color(0x7A7E86);
 
         GlowCard(int arc) {
             this.arc = arc;
@@ -647,7 +647,7 @@ final class Ui {
             Graphics2D g2 = (Graphics2D) g.create();
             antialias(g2);
             int w = getWidth(), h = getHeight();
-            glowPanel(g2, w, h, h, new Color(0x4C72B4));
+            glowPanel(g2, w, h, h, new Color(0x7A7E86));
             g2.setFont(getFont());
             java.awt.FontMetrics fm = g2.getFontMetrics();
             int base = (h - fm.getHeight()) / 2 + fm.getAscent();
@@ -823,7 +823,7 @@ final class Ui {
             fill.lineTo(w, 0);
             fill.lineTo(0, 0);
             fill.closePath();
-            g2.setPaint(new GradientPaint(0, 0, new Color(0x0D1A38), 0, h, new Color(0x14264F)));
+            g2.setPaint(new GradientPaint(0, 0, new Color(0x1D1E21), 0, h, new Color(0x292B30)));
             g2.fill(fill);
             g2.setColor(alpha(CYAN, 26));
             g2.setStroke(new BasicStroke(7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -832,7 +832,7 @@ final class Ui {
             g2.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(line);
             g2.setPaint(new LinearGradientPaint(0, 0, w, 0, new float[]{0f, 0.2f, 0.5f, 0.8f, 1f},
-                    new Color[]{alpha(GLOW, 90), new Color(0x5B84C4), new Color(0x6CA6E6), new Color(0x5B84C4), alpha(GLOW, 90)}));
+                    new Color[]{alpha(GLOW, 90), new Color(0x898E96), new Color(0xA2A9B0), new Color(0x898E96), alpha(GLOW, 90)}));
             g2.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(line);
             g2.dispose();
@@ -880,7 +880,7 @@ final class Ui {
             g2.translate(0, 1.6);
             g2.fill(fox);
             g2.translate(0, -1.6);
-            GradientPaint foxPaint = new GradientPaint(0, top, Color.WHITE, 0, base, new Color(0x9FB0D6));
+            GradientPaint foxPaint = new GradientPaint(0, top, Color.WHITE, 0, base, new Color(0xB7B9BE));
             g2.setPaint(foxPaint);
             g2.fill(fox);
             g2.setStroke(new BasicStroke(WEIGHT, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 3f));
@@ -892,7 +892,7 @@ final class Ui {
             g2.setColor(alpha(CYAN, 48));
             g2.setStroke(new BasicStroke(3.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(vpn);
-            GradientPaint vpnPaint = new GradientPaint(0, top, new Color(0x74BAF2), 0, base, new Color(0x2F6FD0));
+            GradientPaint vpnPaint = new GradientPaint(0, top, new Color(0xABB4BB), 0, base, new Color(0x767E89));
             g2.setPaint(vpnPaint);
             g2.fill(vpn);
             g2.setStroke(new BasicStroke(WEIGHT, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 3f));
@@ -942,9 +942,9 @@ final class Ui {
             Graphics2D g2 = (Graphics2D) g.create();
             antialias(g2);
             int w = getWidth(), h = getHeight();
-            g2.setPaint(new GradientPaint(0, 0, new Color(0x16274F), 0, h, new Color(0x0E1A38)));
+            g2.setPaint(new GradientPaint(0, 0, new Color(0x2A2C31), 0, h, new Color(0x1D1F22)));
             g2.fillRoundRect(0, 0, w, h, 18, 18);
-            g2.setColor(new Color(0x3A5A92));
+            g2.setColor(new Color(0x575B61));
             g2.setStroke(new BasicStroke(1.4f));
             g2.drawRoundRect(1, 1, w - 3, h - 3, 17, 17);
             g2.dispose();
@@ -961,7 +961,7 @@ final class Ui {
 
         @Override
         protected void paintComponent(Graphics g) {
-            g.setColor(new Color(0x2E4573));
+            g.setColor(new Color(0x45474C));
             g.fillRect(4, getHeight() / 2, getWidth() - 8, 1);
         }
     }

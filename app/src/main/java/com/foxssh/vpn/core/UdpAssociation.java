@@ -138,6 +138,13 @@ final class UdpAssociation implements UdpGwMux.Sink, Closeable {
 
     private void route(final byte[] ip, final int port, final byte[] payload) throws IOException {
         InetAddress dst = InetAddress.getByAddress(ip);
+        if (port == 53) {
+            byte[] no = AdBlock.answer(payload);
+            if (no != null) {
+                deliver(ip, port, no);
+                return;
+            }
+        }
         if (rules.shouldBypass(dst)) {
             sendDirect(dst, port, payload);
             return;

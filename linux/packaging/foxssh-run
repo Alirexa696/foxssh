@@ -15,7 +15,7 @@ install -d -m 755 -o foxssh -g foxssh /var/lib/foxssh
 [ -f /var/lib/foxssh/known_hosts.properties ] || { : > /var/lib/foxssh/known_hosts.properties; chown foxssh:foxssh /var/lib/foxssh/known_hosts.properties; chmod 600 /var/lib/foxssh/known_hosts.properties; }
 
 # ۱) موتور SSH/SOCKS با کاربر محدود (ترافیک خودش از تونل رد نمی‌شود)
-runuser -u foxssh -- /usr/bin/java -Xmx128m -Duser.home=/var/lib/foxssh \
+setpriv --reuid=foxssh --regid=foxssh --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service -- /usr/bin/java -Xmx128m -Duser.home=/var/lib/foxssh \
     -cp "$LIB/foxssh.jar:$LIB/lib/jsch.jar" com.foxssh.desktop.Engine &
 EPID=$!
 

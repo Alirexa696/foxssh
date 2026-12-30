@@ -138,8 +138,8 @@ public final class Gui {
         try {
             UIManager.put("control", Ui.CARD);
             UIManager.put("info", Ui.FIELD);
-            UIManager.put("nimbusBase", new Color(0x1B2845));
-            UIManager.put("nimbusBlueGrey", new Color(0x22324F));
+            UIManager.put("nimbusBase", new Color(0x292A2D));
+            UIManager.put("nimbusBlueGrey", new Color(0x303235));
             UIManager.put("nimbusLightBackground", Ui.FIELD);
             UIManager.put("nimbusSelectionBackground", Ui.ACCENT);
             UIManager.put("nimbusSelectedText", Color.WHITE);
@@ -177,7 +177,7 @@ public final class Gui {
         c.applyComponentOrientation(L.isFa() ? ComponentOrientation.RIGHT_TO_LEFT : ComponentOrientation.LEFT_TO_RIGHT);
     }
 
-    private static final Color LINE = new Color(0x2B3A5C);
+    private static final Color LINE = new Color(0x3A3C3F);
 
     /** ریشهٔ پنجره: پس‌زمینهٔ گرادیانی با گوشه‌های گرد و لبهٔ آبی درخشان. */
     private static final class RootPanel extends JPanel {
@@ -192,7 +192,7 @@ public final class Gui {
         protected void paintComponent(java.awt.Graphics g) {
             java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
             Ui.antialias(g2);
-            g2.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x11213F), 0, getHeight(), new Color(0x09132A)));
+            g2.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x222326), 0, getHeight(), new Color(0x151619)));
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), ARC, ARC);
             g2.dispose();
         }
@@ -210,7 +210,7 @@ public final class Gui {
             b.setColor(Ui.alpha(Ui.GLOW, 60));
             b.setStroke(new java.awt.BasicStroke(5f));
             b.draw(new java.awt.geom.RoundRectangle2D.Float(2.5f, 2.5f, w - 5, h - 5, ARC - 3, ARC - 3));
-            b.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x5B84C4), 0, h, new Color(0x34568F)));
+            b.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x898E96), 0, h, new Color(0x53575D)));
             b.setStroke(new java.awt.BasicStroke(2f));
             b.draw(new java.awt.geom.RoundRectangle2D.Float(1, 1, w - 2, h - 2, ARC - 1, ARC - 1));
             b.dispose();
@@ -411,13 +411,13 @@ public final class Gui {
             @Override protected void paintComponent(java.awt.Graphics g) {
                 java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                 Ui.antialias(g2);
-                g2.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x13244A), 0, getHeight(), new Color(0x0B1630)));
+                g2.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x27292D), 0, getHeight(), new Color(0x191A1D)));
                 g2.fillRect(0, 0, getWidth(), getHeight());
                 g2.setColor(Ui.alpha(Ui.GLOW, 55));
                 g2.setStroke(new java.awt.BasicStroke(5f));
                 g2.drawLine(0, 1, getWidth(), 1);
                 g2.setPaint(new java.awt.LinearGradientPaint(0, 0, getWidth(), 0, new float[]{0f, 0.5f, 1f},
-                        new Color[]{new Color(0x3E68B0), new Color(0x5B8AD0), new Color(0x3E68B0)}));
+                        new Color[]{new Color(0x656971), new Color(0x8E949D), new Color(0x656971)}));
                 g2.setStroke(new java.awt.BasicStroke(1.8f));
                 g2.drawLine(0, 1, getWidth(), 1);
                 g2.dispose();
@@ -1329,6 +1329,12 @@ public final class Gui {
                 if (i >= 0) model.remove(i);
             });
             save.addActionListener(e -> {
+                // اگر فیلدها پر شده ولی «افزودن» زده نشده، همین‌جا اضافه می‌شود تا گم نشود
+                if (!src.getText().trim().isEmpty()) {
+                    int before = model.size();
+                    add.doClick();
+                    if (model.size() == before) return;
+                }
                 java.util.List<Tunnel> l = new java.util.ArrayList<>();
                 for (int i = 0; i < model.size(); i++) l.add(model.get(i));
                 f.tunnels = Tunnel.encodeList(l);
@@ -1419,6 +1425,12 @@ public final class Gui {
             addRow(p, L.t("dns2"), d2);
             final JCheckBox bypass = new JCheckBox(L.t("bypass"), store.bypass());
             bypass.setOpaque(false);
+            final JCheckBox ads = new JCheckBox(L.t("adblock"), store.adblock());
+            ads.setOpaque(false);
+            ads.setForeground(Ui.TEXT);
+            ads.setFont(Ui.pick(L.t("adblock"), 13f, Font.PLAIN));
+            ads.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+            p.add(ads);
             bypass.setForeground(Ui.TEXT);
             bypass.setFont(Ui.pick(L.t("bypass"), 13f, Font.PLAIN));
             bypass.setAlignmentX(JComponent.LEFT_ALIGNMENT);
@@ -1497,6 +1509,7 @@ public final class Gui {
                     return;
                 }
                 store.setNet(d1.getText().trim(), d2.getText().trim(), bypass.isSelected());
+                store.setAdblock(ads.isSelected());
                 dispose();
             });
 

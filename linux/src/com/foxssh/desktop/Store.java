@@ -167,6 +167,13 @@ final class Store {
     String dns2() { return p.getProperty("dns2", "8.8.8.8"); }
     boolean bypass() { return !"false".equals(p.getProperty("bypass", "true")); }
 
+    boolean adblock() { return "true".equals(p.getProperty("adblock")); }
+
+    synchronized void setAdblock(boolean on) {
+        p.setProperty("adblock", String.valueOf(on));
+        save();
+    }
+
     synchronized void setNet(String d1, String d2, boolean bypass) {
         p.setProperty("dns1", d1);
         p.setProperty("dns2", d2);
@@ -201,7 +208,7 @@ final class Store {
 
     /** متن کانفیگ برای موتور (از stdin به foxssh-ctl داده می‌شود). */
     String engineConfig(Profile f, String user, String pass) {
-        return engineConfig(f, user, pass, dns1(), dns2(), bypass(), manual(), lang());
+        return engineConfig(f, user, pass, dns1(), dns2(), bypass(), manual(), lang()) + "adblock=" + adblock() + "\n";
     }
 
     /** نسخهٔ صریح (CLI می‌تواند تنظیمات را از /etc یا پرچم‌ها بدهد). */

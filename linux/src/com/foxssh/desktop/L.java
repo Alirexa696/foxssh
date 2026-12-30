@@ -57,6 +57,7 @@ final class L {
         a("language", "زبان", "Language");
         a("dns1", "DNS اول", "Primary DNS");
         a("dns2", "DNS دوم (اختیاری)", "Secondary DNS (optional)");
+        a("adblock", "مسدودکردن تبلیغ و ردیاب", "Block ads and trackers");
         a("bypass", "ترافیک ایران مستقیم برود", "Send Iran traffic directly");
         a("manual", "موارد دستی مستقیم (IP / CIDR / دامنه):", "Manual direct entries (IP / CIDR / domain):");
         a("add_short", "افزودن", "Add");
