@@ -86,6 +86,8 @@ public final class Prefs {
 
     // ───── تنظیمات ─────
 
+    public boolean adblockEnabled() { return sp.getBoolean("adblock", false); }
+    public void setAdblockEnabled(boolean v) { sp.edit().putBoolean("adblock", v).apply(); }
     public boolean bypassEnabled() { return sp.getBoolean("bypass", true); }
     public void setBypassEnabled(boolean v) { sp.edit().putBoolean("bypass", v).apply(); }
 

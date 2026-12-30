@@ -31,6 +31,10 @@ public final class AdBlock {
         return s.size();
     }
 
+    public static void clear() {
+        domains = new HashSet<String>();
+    }
+
     /** خود دامنه یا یکی از دامنه‌های والدش در لیست است. */
     static boolean blocked(String name) {
         Set<String> s = domains;

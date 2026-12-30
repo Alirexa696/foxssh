@@ -49,6 +49,11 @@
             android:layout_marginTop="4dp" android:text="@string/ipv6_note"
             android:textColor="@color/muted" android:textSize="12sp" />
 
+        <Switch android:id="@+id/adblock"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:text="@string/adblock_enable"
+            android:textColor="@color/text" />
+
         <Switch android:id="@+id/bypass"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="20dp" android:text="@string/bypass_enable"

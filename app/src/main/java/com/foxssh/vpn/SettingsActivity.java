@@ -12,7 +12,7 @@ import com.foxssh.vpn.core.CidrSet;
 public final class SettingsActivity extends BaseActivity {
     private Prefs prefs;
     private EditText dns1, dns2;
-    private Switch ipv6, bypass;
+    private Switch ipv6, bypass, adblock;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -23,11 +23,13 @@ public final class SettingsActivity extends BaseActivity {
         dns2 = findViewById(R.id.dns2);
         ipv6 = findViewById(R.id.ipv6);
         bypass = findViewById(R.id.bypass);
+        adblock = findViewById(R.id.adblock);
 
         dns1.setText(prefs.dns1());
         dns2.setText(prefs.dns2());
         ipv6.setChecked(prefs.ipv6());
         bypass.setChecked(prefs.bypassEnabled());
+        adblock.setChecked(prefs.adblockEnabled());
 
         final android.widget.RadioGroup lg = findViewById(R.id.langGroup);
         lg.check("en".equals(Lang.get(this)) ? R.id.langEn : R.id.langFa);
@@ -71,6 +73,7 @@ public final class SettingsActivity extends BaseActivity {
         prefs.setDns(a, c);
         prefs.setIpv6(ipv6.isChecked());
         prefs.setBypassEnabled(bypass.isChecked());
+        prefs.setAdblockEnabled(adblock.isChecked());
         if (VpnState.active()) {
             startService(new Intent(this, VpnTunnelService.class).setAction(VpnTunnelService.ACTION_RELOAD));
         }

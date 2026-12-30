@@ -19,6 +19,7 @@
     <string name="ok">OK</string>
     <string name="bypass_rules">Iran &amp; bypass rules</string>
     <string name="bypass_title">Direct traffic (no tunnel)</string>
+    <string name="adblock_enable">Block ads and trackers</string>
     <string name="bypass_enable">Send Iranian traffic directly</string>
     <string name="bypass_desc">Iranian destinations and manual entries skip the tunnel and are not counted in tunnel traffic.</string>
     <string name="update_list">Update Iran list</string>
