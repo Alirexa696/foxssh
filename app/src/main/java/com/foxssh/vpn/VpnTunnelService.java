@@ -67,6 +67,7 @@ public final class VpnTunnelService extends VpnService {
         if (ACTION_RELOAD.equals(a)) {
             final BypassRules r = rules;
             if (r != null) new Thread(() -> loadRules(r)).start();
+            if (running && adPort > 0) startAdBlock(new Prefs(this));
             return START_NOT_STICKY;
         }
         if (running) return START_NOT_STICKY;
@@ -169,8 +170,8 @@ public final class VpnTunnelService extends VpnService {
             setStatus(VpnState.CONNECTED);
             updateNotif(getString(R.string.notif_connected));
             selfTest(port);
-            com.foxssh.vpn.core.AdBlock.clear();
-            if (p.adblockEnabled()) startAdBlock(port);
+            adPort = port;
+            startAdBlock(p);
 
             monitor(p, pr);
         } catch (InterruptedException e) {
@@ -189,35 +190,15 @@ public final class VpnTunnelService extends VpnService {
         }
     }
 
-    /** لیست از کش خوانده می‌شود و اگر قدیمی‌تر از یک هفته بود از داخل تونل به‌روز می‌شود. */
-    private void startAdBlock(final int socksPort) {
-        new Thread(() -> {
-            File list = new File(getFilesDir(), "adblock_hosts.txt");
-            try {
-                if (list.exists()) loadAdList(list);
-                if (list.exists() && System.currentTimeMillis() - list.lastModified() < 7L * 86400000) return;
-                java.net.Proxy px = new java.net.Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", socksPort));
-                java.net.URLConnection c = new java.net.URL("https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts").openConnection(px);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                File tmp = new File(getFilesDir(), "adblock_hosts.tmp");
-                try (java.io.InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
-                    byte[] buf = new byte[16384];
-                    int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                }
-                if (!tmp.renameTo(list)) throw new IOException("rename failed");
-                loadAdList(list);
-            } catch (IOException e) {
-                AppLog.add("Ad list download failed: " + e.getMessage());
-            }
-        }, "fox-adblock").start();
-    }
+    private volatile int adPort;
 
-    private void loadAdList(File list) throws IOException {
-        try (java.io.Reader r = new java.io.InputStreamReader(new java.io.FileInputStream(list), "UTF-8")) {
-            AppLog.add("Ad blocker: " + com.foxssh.vpn.core.AdBlock.load(r) + " domains");
+    private void startAdBlock(final Prefs p) {
+        if (!p.adblockEnabled()) {
+            com.foxssh.vpn.core.AdBlock.clear();
+            return;
         }
+        new Thread(() -> com.foxssh.vpn.core.AdBlock.apply(getFilesDir(), p.adLists(), p.adAllow(), p.adBlockRules(),
+                adPort, AppLog::add), "fox-adblock").start();
     }
 
     /** بررسی خودکار: آیا کانال عبوری از SSH به اینترنت باز می‌شود؟ نتیجه در لاگ. */

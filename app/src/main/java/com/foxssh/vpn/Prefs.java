@@ -88,6 +88,12 @@ public final class Prefs {
 
     public boolean adblockEnabled() { return sp.getBoolean("adblock", false); }
     public void setAdblockEnabled(boolean v) { sp.edit().putBoolean("adblock", v).apply(); }
+    public String adLists() { return sp.getString("adblock_lists", "ads"); }
+    public String adAllow() { return sp.getString("adblock_allow", ""); }
+    public String adBlockRules() { return sp.getString("adblock_block", ""); }
+    public void setAdRules(String lists, String allow, String block) {
+        sp.edit().putString("adblock_lists", lists).putString("adblock_allow", allow).putString("adblock_block", block).apply();
+    }
     public boolean bypassEnabled() { return sp.getBoolean("bypass", true); }
     public void setBypassEnabled(boolean v) { sp.edit().putBoolean("bypass", v).apply(); }
 

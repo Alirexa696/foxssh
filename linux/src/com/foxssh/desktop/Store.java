@@ -174,6 +174,17 @@ final class Store {
         save();
     }
 
+    String adLists() { return p.getProperty("adblock.lists", "ads"); }
+    String adAllow() { return p.getProperty("adblock.allow", ""); }
+    String adBlockRules() { return p.getProperty("adblock.block", ""); }
+
+    synchronized void setAdRules(String lists, String allow, String block) {
+        p.setProperty("adblock.lists", lists);
+        p.setProperty("adblock.allow", allow);
+        p.setProperty("adblock.block", block);
+        save();
+    }
+
     synchronized void setNet(String d1, String d2, boolean bypass) {
         p.setProperty("dns1", d1);
         p.setProperty("dns2", d2);
@@ -208,7 +219,9 @@ final class Store {
 
     /** متن کانفیگ برای موتور (از stdin به foxssh-ctl داده می‌شود). */
     String engineConfig(Profile f, String user, String pass) {
-        return engineConfig(f, user, pass, dns1(), dns2(), bypass(), manual(), lang()) + "adblock=" + adblock() + "\n";
+        return engineConfig(f, user, pass, dns1(), dns2(), bypass(), manual(), lang()) + "adblock=" + adblock() + "\nadblock.lists=" + adLists()
+                + "\nadblock.allow=" + String.join(",", com.foxssh.vpn.core.AdBlock.parseRules(adAllow()))
+                + "\nadblock.block=" + String.join(",", com.foxssh.vpn.core.AdBlock.parseRules(adBlockRules())) + "\n";
     }
 
     /** نسخهٔ صریح (CLI می‌تواند تنظیمات را از /etc یا پرچم‌ها بدهد). */

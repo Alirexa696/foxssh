@@ -198,7 +198,12 @@ public final class Engine {
             state = "connected";
             writeStatus();
             selfTest(socksPort);
-            if ("true".equals(cfg.getProperty("adblock"))) startAdBlock(socksPort);
+            if ("true".equals(cfg.getProperty("adblock"))) {
+                Thread ab = new Thread(() -> com.foxssh.vpn.core.AdBlock.apply(stateDir.toFile(), cfg.getProperty("adblock.lists", "ads"),
+                        cfg.getProperty("adblock.allow", ""), cfg.getProperty("adblock.block", ""), socksPort, this::log), "fox-adblock");
+                ab.setDaemon(true);
+                ab.start();
+            }
 
             monitor(host, ip, port, user, pass, rules, hk);
             return 0;
@@ -287,38 +292,6 @@ public final class Engine {
         }, "fox-selftest");
         th.setDaemon(true);
         th.start();
-    }
-
-    /** لیست را از کش می‌خواند و اگر قدیمی‌تر از یک هفته بود از داخل تونل به‌روز می‌کند. */
-    private void startAdBlock(final int socks) {
-        Thread t = new Thread(() -> {
-            Path list = stateDir.resolve("adblock_hosts.txt");
-            try {
-                if (Files.exists(list)) loadAdList(list);
-                if (Files.exists(list) && System.currentTimeMillis() - Files.getLastModifiedTime(list).toMillis() < 7L * 86400000) return;
-                java.net.Proxy px = new java.net.Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", socks));
-                java.net.URLConnection c = new java.net.URL("https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts").openConnection(px);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                Path tmp = stateDir.resolve("adblock_hosts.tmp");
-                try (java.io.InputStream in = c.getInputStream()) {
-                    Files.copy(in, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                }
-                Files.move(tmp, list, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                loadAdList(list);
-            } catch (IOException e) {
-                log(m("دریافت لیست تبلیغات نشد: ", "Ad list download failed: ") + e.getMessage());
-            }
-        }, "fox-adblock");
-        t.setDaemon(true);
-        t.start();
-    }
-
-    private void loadAdList(Path list) throws IOException {
-        try (java.io.Reader r = Files.newBufferedReader(list, StandardCharsets.UTF_8)) {
-            int n = com.foxssh.vpn.core.AdBlock.load(r);
-            log(m("مسدودکنندهٔ تبلیغ: ", "Ad blocker: ") + n + m(" دامنه", " domains"));
-        }
     }
 
     /** فوروارد Local/Remote روی نشست فعلی (با هر اتصال مجدد دوباره اعمال می‌شود). */

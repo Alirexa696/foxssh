@@ -13,6 +13,8 @@ public final class SettingsActivity extends BaseActivity {
     private Prefs prefs;
     private EditText dns1, dns2;
     private Switch ipv6, bypass, adblock;
+    private final int[] catIds = {R.id.catAds, R.id.catGambling, R.id.catPorn, R.id.catSocial};
+    private EditText allow, deny;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -30,6 +32,14 @@ public final class SettingsActivity extends BaseActivity {
         ipv6.setChecked(prefs.ipv6());
         bypass.setChecked(prefs.bypassEnabled());
         adblock.setChecked(prefs.adblockEnabled());
+        java.util.List<String> on = java.util.Arrays.asList(prefs.adLists().split(","));
+        for (int i = 0; i < catIds.length; i++) {
+            ((android.widget.CheckBox) findViewById(catIds[i])).setChecked(on.contains(com.foxssh.vpn.core.AdBlock.IDS[i]));
+        }
+        allow = findViewById(R.id.adAllow);
+        deny = findViewById(R.id.adDeny);
+        allow.setText(prefs.adAllow());
+        deny.setText(prefs.adBlockRules());
 
         final android.widget.RadioGroup lg = findViewById(R.id.langGroup);
         lg.check("en".equals(Lang.get(this)) ? R.id.langEn : R.id.langFa);
@@ -74,6 +84,11 @@ public final class SettingsActivity extends BaseActivity {
         prefs.setIpv6(ipv6.isChecked());
         prefs.setBypassEnabled(bypass.isChecked());
         prefs.setAdblockEnabled(adblock.isChecked());
+        StringBuilder sel = new StringBuilder();
+        for (int i = 0; i < catIds.length; i++) {
+            if (((android.widget.CheckBox) findViewById(catIds[i])).isChecked()) sel.append(com.foxssh.vpn.core.AdBlock.IDS[i]).append(',');
+        }
+        prefs.setAdRules(sel.toString(), allow.getText().toString(), deny.getText().toString());
         if (VpnState.active()) {
             startService(new Intent(this, VpnTunnelService.class).setAction(VpnTunnelService.ACTION_RELOAD));
         }

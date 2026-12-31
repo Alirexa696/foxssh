@@ -9,6 +9,9 @@
         android:orientation="vertical" android:padding="20dp">
 
 
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/card_bg"
+            android:padding="16dp" android:layout_marginBottom="12dp">
         <TextView
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/language"
@@ -27,9 +30,13 @@
         <Button android:id="@+id/addTile" style="@style/Btn" android:text="@string/add_tile"
             android:visibility="gone" />
 
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/card_bg"
+            android:padding="16dp" android:layout_marginBottom="12dp">
         <TextView
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="20dp" android:text="@string/dns_section"
+            android:text="@string/dns_section"
             android:textColor="@color/accent" android:textStyle="bold" />
         <EditText android:id="@+id/dns1" style="@style/Field" android:hint="@string/dns1"
             android:inputType="phone" />
@@ -49,11 +56,32 @@
             android:layout_marginTop="4dp" android:text="@string/ipv6_note"
             android:textColor="@color/muted" android:textSize="12sp" />
 
-        <Switch android:id="@+id/adblock"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="20dp" android:text="@string/adblock_enable"
-            android:textColor="@color/text" />
-
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/card_bg"
+            android:padding="16dp" android:layout_marginBottom="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/sec_ads" android:textColor="@color/accent" android:textStyle="bold" />
+        <Switch android:id="@+id/adblock" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/adblock_enable" android:textColor="@color/text" />
+        <CheckBox android:id="@+id/catAds" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/cat_ads" android:textColor="@color/text" />
+        <CheckBox android:id="@+id/catGambling" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/cat_gambling" android:textColor="@color/text" />
+        <CheckBox android:id="@+id/catPorn" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/cat_porn" android:textColor="@color/text" />
+        <CheckBox android:id="@+id/catSocial" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/cat_social" android:textColor="@color/text" />
+        <EditText android:id="@+id/adAllow" style="@style/Field" android:hint="@string/ad_allow"
+            android:inputType="textMultiLine|textUri" android:minLines="2" />
+        <EditText android:id="@+id/adDeny" style="@style/Field" android:hint="@string/ad_block"
+            android:inputType="textMultiLine|textUri" android:minLines="2" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/card_bg"
+            android:padding="16dp" android:layout_marginBottom="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/sec_iran" android:textColor="@color/accent" android:textStyle="bold" />
         <Switch android:id="@+id/bypass"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="20dp" android:text="@string/bypass_enable"
@@ -65,9 +93,18 @@
         <Button android:id="@+id/manageBypass" style="@style/Btn" android:text="@string/manage_bypass"
             android:background="@drawable/btn_dark" />
 
-        <Button android:id="@+id/viewLog" style="@style/Btn" android:text="@string/view_log"
-            android:background="@drawable/btn_dark" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/card_bg"
+            android:padding="16dp" android:layout_marginBottom="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/sec_keys" android:textColor="@color/accent" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="@string/keys_note" android:textColor="@color/muted" android:textSize="12sp" />
         <Button android:id="@+id/forgetKeys" style="@style/Btn" android:text="@string/forget_keys"
+            android:background="@drawable/btn_dark" />
+        </LinearLayout>
+        <Button android:id="@+id/viewLog" style="@style/Btn" android:text="@string/view_log"
             android:background="@drawable/btn_dark" />
         <Button android:id="@+id/saveSettings" style="@style/Btn" android:text="@string/save" />
     </LinearLayout>

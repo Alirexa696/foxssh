@@ -1399,9 +1399,9 @@ public final class Gui {
             super(owner, L.t("settings"), true);
             JPanel p = vbox();
 
-            // زبان
-            p.add(Ui.label(L.t("lang_note"), Ui.MUTED, 12f, Font.PLAIN));
-            p.add(Box.createVerticalStrut(4));
+            JPanel gen = section(p, "sec_general");
+            gen.add(row(Ui.label(L.t("lang_note"), Ui.MUTED, 12f, Font.PLAIN)));
+            gen.add(Box.createVerticalStrut(4));
             JPanel lg = new JPanel(new GridLayout(1, 2, 8, 0));
             lg.setOpaque(false);
             Ui.RoundButton fa = Ui.button("فارسی", L.isFa() ? Ui.ACCENT : Ui.DARK_BTN);
@@ -1409,8 +1409,7 @@ public final class Gui {
             lg.add(fa);
             lg.add(en);
             lg.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-            p.add(lg);
-            p.add(Box.createVerticalStrut(12));
+            gen.add(row(lg));
             fa.addActionListener(e -> {
                 if (!L.isFa()) { newLang = "fa"; dispose(); }
             });
@@ -1421,31 +1420,26 @@ public final class Gui {
             final JTextField d1 = Ui.field(), d2 = Ui.field();
             d1.setText(store.dns1());
             d2.setText(store.dns2());
-            addRow(p, L.t("dns1"), d1);
-            addRow(p, L.t("dns2"), d2);
-            final JCheckBox bypass = new JCheckBox(L.t("bypass"), store.bypass());
-            bypass.setOpaque(false);
-            final JCheckBox ads = new JCheckBox(L.t("adblock"), store.adblock());
-            ads.setOpaque(false);
-            ads.setForeground(Ui.TEXT);
-            ads.setFont(Ui.pick(L.t("adblock"), 13f, Font.PLAIN));
-            ads.setAlignmentX(JComponent.LEFT_ALIGNMENT);
-            p.add(ads);
-            bypass.setForeground(Ui.TEXT);
-            bypass.setFont(Ui.pick(L.t("bypass"), 13f, Font.PLAIN));
-            bypass.setAlignmentX(JComponent.LEFT_ALIGNMENT);
-            JPanel bw = new JPanel(new BorderLayout());
-            bw.setOpaque(false);
-            bw.add(bypass, BorderLayout.CENTER);
-            bw.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
-            p.add(bw);
-            p.add(Box.createVerticalStrut(10));
+            JPanel dns = section(p, "sec_dns");
+            addRow(dns, L.t("dns1"), d1);
+            addRow(dns, L.t("dns2"), d2);
 
+            JPanel ab = section(p, "sec_ads");
+            final JCheckBox ads = box(ab, "adblock", store.adblock());
+            final java.util.List<String> on = java.util.Arrays.asList(store.adLists().split(","));
+            final String[] ids = com.foxssh.vpn.core.AdBlock.IDS;
+            final JCheckBox[] cats = new JCheckBox[ids.length];
+            for (int i = 0; i < ids.length; i++) cats[i] = box(ab, "cat_" + ids[i], on.contains(ids[i]));
+            final JTextArea allow = rules(ab, "ad_allow", store.adAllow());
+            final JTextArea deny = rules(ab, "ad_block", store.adBlockRules());
+
+            JPanel iran = section(p, "sec_iran");
+            final JCheckBox bypass = box(iran, "bypass", store.bypass());
             JPanel ml = new JPanel(new BorderLayout());
             ml.setOpaque(false);
             ml.add(Ui.label(L.t("manual"), Ui.MUTED, 12f, Font.PLAIN), BorderLayout.CENTER);
             ml.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
-            p.add(ml);
+            iran.add(ml);
             for (String s : store.manual()) model.addElement(s);
             final JList<String> list = new JList<>(model);
             list.setBackground(Ui.CARD);
@@ -1454,7 +1448,7 @@ public final class Gui {
             JScrollPane sp = new JScrollPane(list);
             sp.setPreferredSize(new Dimension(300, 100));
             sp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
-            p.add(sp);
+            iran.add(sp);
             JPanel add = new JPanel(new BorderLayout(6, 0));
             add.setOpaque(false);
             final JTextField entry = Ui.field();
@@ -1469,8 +1463,8 @@ public final class Gui {
             add.add(entry, BorderLayout.CENTER);
             add.add(btns, BorderLayout.EAST);
             add.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-            p.add(Box.createVerticalStrut(6));
-            p.add(add);
+            iran.add(Box.createVerticalStrut(6));
+            iran.add(add);
             addB.addActionListener(e -> {
                 String err = store.addManual(entry.getText());
                 if (err != null) {
@@ -1489,16 +1483,17 @@ public final class Gui {
                 }
             });
 
-            p.add(Box.createVerticalStrut(12));
             Ui.RoundButton upd = Ui.button(L.t("upd_list"), Ui.DARK_BTN);
             Ui.RoundButton forget = Ui.button(L.t("forget_keys"), Ui.DARK_BTN);
             Ui.RoundButton save = Ui.button(L.t("save"), Ui.ACCENT);
-            for (Ui.RoundButton b : new Ui.RoundButton[]{upd, forget, save}) {
-                b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-                b.setAlignmentX(JComponent.CENTER_ALIGNMENT);
-                p.add(b);
-                p.add(Box.createVerticalStrut(8));
-            }
+            for (Ui.RoundButton b : new Ui.RoundButton[]{upd, forget, save}) b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+            iran.add(Box.createVerticalStrut(8));
+            iran.add(row(upd));
+            JPanel keys = section(p, "sec_keys");
+            keys.add(row(Ui.label("<html><body style='width:280px'>" + L.t("keys_note") + "</body></html>", Ui.MUTED, 12f, Font.PLAIN)));
+            keys.add(Box.createVerticalStrut(8));
+            keys.add(row(forget));
+            p.add(row(save));
             upd.addActionListener(e -> ctl.run("update-list", r ->
                     JOptionPane.showMessageDialog(this, r == null ? L.t("list_updated") : r)));
             forget.addActionListener(e -> ctl.run("forget-keys", r ->
@@ -1510,6 +1505,9 @@ public final class Gui {
                 }
                 store.setNet(d1.getText().trim(), d2.getText().trim(), bypass.isSelected());
                 store.setAdblock(ads.isSelected());
+                StringBuilder sel = new StringBuilder();
+                for (int i = 0; i < ids.length; i++) if (cats[i].isSelected()) sel.append(ids[i]).append(',');
+                store.setAdRules(sel.toString(), allow.getText(), deny.getText());
                 dispose();
             });
 
@@ -1518,9 +1516,59 @@ public final class Gui {
             outer.setBorder(null);
             setContentPane(outer);
             orient(this);
-            ltr(d1, d2, entry);
+            ltr(d1, d2, entry, allow, deny);
+            outer.getVerticalScrollBar().setUnitIncrement(16);
             setSize(460, 640);
             setLocationRelativeTo(owner);
+        }
+
+        private static JComponent row(JComponent c) {
+            JPanel w = new JPanel(new BorderLayout());
+            w.setOpaque(false);
+            w.add(c, BorderLayout.CENTER);
+            w.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+            w.setMaximumSize(new Dimension(Integer.MAX_VALUE, c.getPreferredSize().height));
+            return w;
+        }
+
+        private static JPanel section(JPanel parent, String title) {
+            JPanel s = new JPanel() {
+                @Override
+                protected void paintComponent(java.awt.Graphics g) {
+                    g.setColor(Ui.CARD);
+                    g.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+                }
+            };
+            s.setOpaque(false);
+            s.setLayout(new javax.swing.BoxLayout(s, javax.swing.BoxLayout.Y_AXIS));
+            s.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
+            s.add(row(Ui.label(L.t(title), Ui.ACCENT, 14f, Font.BOLD)));
+            s.add(Box.createVerticalStrut(8));
+            parent.add(s);
+            parent.add(Box.createVerticalStrut(10));
+            return s;
+        }
+
+        private static JCheckBox box(JPanel p, String key, boolean v) {
+            JCheckBox c = new JCheckBox(L.t(key), v);
+            c.setOpaque(false);
+            c.setForeground(Ui.TEXT);
+            c.setFont(Ui.pick(L.t(key), 13f, Font.PLAIN));
+            p.add(row(c));
+            return c;
+        }
+
+        private static JTextArea rules(JPanel p, String key, String text) {
+            JTextArea a = new JTextArea(text, 3, 20);
+            a.setLineWrap(true);
+            a.setBackground(Ui.BG);
+            a.setForeground(Ui.TEXT);
+            a.setCaretColor(Ui.TEXT);
+            a.setFont(Ui.latin(13f, Font.PLAIN));
+            p.add(Box.createVerticalStrut(6));
+            p.add(row(Ui.label(L.t(key), Ui.MUTED, 12f, Font.PLAIN)));
+            p.add(row(new JScrollPane(a)));
+            return a;
         }
 
         private static boolean ok(String s) {
