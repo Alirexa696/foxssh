@@ -37,9 +37,9 @@ public final class PowerView extends View {
         float w = getWidth(), h = getHeight();
         float cx = w / 2f, cy = h / 2f;
         float r = Math.min(w, h) / 2f * 0.72f;
-        int ring = state == ON ? 0xFF2ECC71 : state == BUSY ? 0xFF2D9CFF : 0xFF5B8DEF;
-        int top = state == ON ? 0xFF1E8E4E : 0xFF22335A;
-        int bottom = state == ON ? 0xFF0F4F2A : 0xFF16213D;
+        int ring = state == ON ? 0xFF2ECC71 : state == BUSY ? 0xFF3DDC97 : 0xFF3DDC97;
+        int top = state == ON ? 0xFF1E8E4E : 0xFF35373B;
+        int bottom = state == ON ? 0xFF0F4F2A : 0xFF232427;
 
         // درخشش اطراف
         p.setStyle(Paint.Style.FILL);

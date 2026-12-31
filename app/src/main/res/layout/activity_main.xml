@@ -6,8 +6,8 @@
     <ImageView
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_gravity="center" android:adjustViewBounds="true"
-        android:alpha="0.22" android:contentDescription="@null"
-        android:scaleType="fitCenter" android:src="@drawable/worldmap" />
+        android:alpha="0.08" android:contentDescription="@null"
+        android:scaleType="fitCenter" android:tint="#FFFFFF" android:src="@drawable/worldmap" />
 
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="match_parent"
@@ -36,7 +36,7 @@
                 <TextView
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginStart="6dp" android:text="VPN"
-                    android:textColor="#2AA8FF" android:textSize="26sp"
+                    android:textColor="#3DDC97" android:textSize="26sp"
                     android:textStyle="bold|italic" />
             </LinearLayout>
         </FrameLayout>
@@ -112,7 +112,7 @@
                     </LinearLayout>
                     <View
                         android:layout_width="1dp" android:layout_height="36dp"
-                        android:layout_marginEnd="12dp" android:background="#2B4672" />
+                        android:layout_marginEnd="12dp" android:background="#43464A" />
                     <ImageView android:id="@+id/flag"
                         android:layout_width="34dp" android:layout_height="25dp"
                         android:contentDescription="@null" android:scaleType="fitCenter"
